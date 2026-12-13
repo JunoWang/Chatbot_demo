@@ -1,0 +1,45 @@
+[project]
+name = "cs-agent-demo"
+version = "0.1.0"
+description = "Customer service agent assist demo (Boost Mobile / DISH TV, synthetic data)"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "pydantic>=2.9",
+    "pydantic-settings>=2.6",
+    "litellm>=1.55",
+    "psycopg[binary,pool]>=3.2",
+    "sqlalchemy>=2.0",
+    "alembic>=1.14",
+    "pgvector>=0.3",
+    "structlog>=24.4",
+    "httpx>=0.27",
+    "google-adk>=2.16.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.8",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+src = ["backend"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+pythonpath = ["backend"]
+testpaths = ["backend/tests"]
+asyncio_mode = "auto"
+markers = [
+    "llm: makes real model calls (skipped without credentials)",
+    "db: needs the local Postgres from `make up`",
+]

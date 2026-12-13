@@ -1,0 +1,6 @@
+CREATE DATABASE billing;
+CREATE DATABASE app;
+\connect billing
+CREATE EXTENSION IF NOT EXISTS vector;
+\connect app
+CREATE EXTENSION IF NOT EXISTS vector;
