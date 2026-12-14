@@ -144,6 +144,24 @@ def to_tsquery_text(query: str) -> str:
     return " | ".join(dict.fromkeys(words)) or "zzzznomatch"
 
 
+def term_coverage(query: str, chunk_id: str, conninfo: str | None = None) -> float:
+    """Share of the query's content terms (those with a lexeme) found in the chunk."""
+    terms = [t for t in to_tsquery_text(query).split(" | ") if t != "zzzznomatch"]
+    if not terms:
+        return 0.0
+    hit, total = (
+        _get_conn(conninfo)
+        .execute(
+            """SELECT count(*) FILTER (WHERE c.tsv @@ to_tsquery('english', t)), count(*)
+           FROM unnest(%s::text[]) AS t, chunks c
+           WHERE c.chunk_id = %s AND numnode(to_tsquery('english', t)) > 0""",
+            (terms, chunk_id),
+        )
+        .fetchone()
+    )
+    return hit / total if total else 0.0
+
+
 # ------------------------------------------------------------------ search
 def _conn(conninfo: str | None) -> psycopg.Connection:
     conn = psycopg.connect(conninfo or get_settings().app_database_url, autocommit=True)
@@ -233,7 +251,11 @@ def search_sync(
     if use_vec:
         confident = bool(passages) and top_sim is not None and top_sim >= s.retrieval_min_similarity
     else:
-        confident = bool(passages)
+        # Keyword-only: any shared word would count as a match ("security cameras" hits
+        # the account-security policy), so require term coverage instead.
+        confident = bool(passages) and (
+            term_coverage(query, passages[0].chunk_id, conninfo) >= s.retrieval_fts_min_coverage
+        )
     keep = passages if (confident or not gate) else []
     return RetrievalResult(query, brand, mode, keep, confident, top_sim, latency)
 

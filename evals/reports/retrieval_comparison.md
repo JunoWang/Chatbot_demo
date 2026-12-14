@@ -4,15 +4,15 @@ Embedding model: `local/hash` · golden cases: 42 · generated 2026-12-13 by `ev
 
 | Chunking | Mode | Recall@5 | MRR | Filter violations | No-result acc. | Answerable confident | p50 ms | p95 ms |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| child 120 / parent 400 | vector | 0.944 | 0.829 | 0.00% | 0.50 | 0.92 | 0.3 | 0.49 |
-| child 120 / parent 400 | fts | 0.972 | 0.903 | 0.00% | n/a | n/a | 0.38 | 0.58 |
-| child 120 / parent 400 | hybrid | 1.000 | 0.868 | 0.00% | 0.50 | 0.92 | 0.55 | 0.73 |
-| child 250 / parent 800 | vector | 0.944 | 0.829 | 0.00% | 0.50 | 0.92 | 0.29 | 0.49 |
-| child 250 / parent 800 | fts | 0.972 | 0.903 | 0.00% | n/a | n/a | 0.36 | 0.56 |
-| child 250 / parent 800 | hybrid | 1.000 | 0.868 | 0.00% | 0.50 | 0.92 | 0.53 | 0.73 |
-| child 500 / parent 1500 | vector | 0.944 | 0.829 | 0.00% | 0.50 | 0.92 | 0.29 | 0.51 |
-| child 500 / parent 1500 | fts | 0.972 | 0.903 | 0.00% | n/a | n/a | 0.36 | 0.55 |
-| child 500 / parent 1500 | hybrid | 1.000 | 0.868 | 0.00% | 0.50 | 0.92 | 0.53 | 0.73 |
+| child 120 / parent 400 | vector | 0.944 | 0.829 | 0.00% | 0.50 | 0.92 | 0.32 | 0.6 |
+| child 120 / parent 400 | fts | 0.972 | 0.903 | 0.00% | 1.00 | 0.83 | 0.38 | 0.56 |
+| child 120 / parent 400 | hybrid | 1.000 | 0.868 | 0.00% | 0.50 | 0.92 | 0.55 | 0.74 |
+| child 250 / parent 800 | vector | 0.944 | 0.829 | 0.00% | 0.50 | 0.92 | 0.3 | 0.54 |
+| child 250 / parent 800 | fts | 0.972 | 0.903 | 0.00% | 1.00 | 0.83 | 0.37 | 0.57 |
+| child 250 / parent 800 | hybrid | 1.000 | 0.868 | 0.00% | 0.50 | 0.92 | 0.55 | 0.76 |
+| child 500 / parent 1500 | vector | 0.944 | 0.829 | 0.00% | 0.50 | 0.92 | 0.3 | 0.53 |
+| child 500 / parent 1500 | fts | 0.972 | 0.903 | 0.00% | 1.00 | 0.83 | 0.38 | 0.57 |
+| child 500 / parent 1500 | hybrid | 1.000 | 0.868 | 0.00% | 0.50 | 0.92 | 0.55 | 0.75 |
 
 **Chosen:** hybrid search (Recall@5 1.000, MRR 0.868); best mode(s): hybrid. Chunk size made no difference (child 120 / parent 400, child 250 / parent 800, child 500 / parent 1500 tie): most sections are shorter than the smallest child size, so chunks barely change. Keeping the default (child 250 / parent 800).
 

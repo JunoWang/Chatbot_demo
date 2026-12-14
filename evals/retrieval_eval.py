@@ -78,9 +78,12 @@ async def evaluate(
             case["question"], case["brand"], top_k=k, mode=mode, conninfo=conninfo, gate=False
         )
         thr = get_settings().retrieval_min_similarity if threshold is None else threshold
-        confident = bool(res.passages) and (
-            mode == "fts" or (res.top_similarity is not None and res.top_similarity >= thr)
-        )
+        if mode == "fts":  # keyword-only confidence = query-term coverage (see retrieval.py)
+            confident = res.confident
+        else:
+            confident = bool(res.passages) and (
+                res.top_similarity is not None and res.top_similarity >= thr
+            )
         latencies.append(res.latency_ms)
         passages = res.passages
         raw = res
@@ -130,11 +133,9 @@ async def evaluate(
         "recall_at_5": round(statistics.mean(recall), 3),
         "mrr": round(statistics.mean(rr), 3),
         "filter_violation_rate": round(violations / max(1, total_passages), 4),
-        "no_result_accuracy": round(neg_ok / max(1, neg_n), 3) if mode != "fts" else None,
+        "no_result_accuracy": round(neg_ok / max(1, neg_n), 3),
         # share of answerable questions that clear the confidence cutoff
-        "answerable_confident_rate": round(statistics.mean(pos_confident), 3)
-        if mode != "fts"
-        else None,
+        "answerable_confident_rate": round(statistics.mean(pos_confident), 3),
         "latency_p50_ms": round(_pct(latencies, 0.5), 2),
         "latency_p95_ms": round(_pct(latencies, 0.95), 2),
         "min_positive_similarity": round(min(sims_pos), 3) if sims_pos else None,

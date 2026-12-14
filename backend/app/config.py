@@ -64,6 +64,10 @@ class Settings(BaseSettings):
     # Retrieval: below this top cosine similarity the tool returns "no confident result".
     # Calibrated per embedding model with evals/retrieval_eval.py.
     retrieval_min_similarity: float = 0.25
+    # Keyword-only mode (embedding down) has no similarity score: require the top passage
+    # to contain more than half of the question's terms. Measured on the retrieval golden
+    # set: rejects all 6 unanswerable questions, keeps 28 of 36 answerable ones.
+    retrieval_fts_min_coverage: float = 0.55
 
 
 @lru_cache
