@@ -1,0 +1,12 @@
+{
+  "id": "03-brand-isolation",
+  "title": "Brand isolation: late fee waiver (DISH)",
+  "scenario": "Same question, DISH policy only",
+  "customer_id": "C002",
+  "turns": [
+    {"speaker": "rep", "text": "DISH customer care, this is Avery."},
+    {"speaker": "customer", "text": "I paid a few days late once."},
+    {"speaker": "customer", "text": "Can you waive the late fee for me?"},
+    {"speaker": "customer", "text": "Also I think I was charged twice for November."}
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "05-fallback",
+  "title": "Resilience: prorated upgrade during an outage",
+  "scenario": "Turn on fault injection in the debug drawer first",
+  "customer_id": "C004",
+  "turns": [
+    {"speaker": "rep", "text": "Thanks for calling DISH, this is Avery."},
+    {"speaker": "customer", "text": "I upgraded my package last month"},
+    {"speaker": "customer", "text": "and now there's a proration charge on my bill. What is that?"}
+  ]
+}

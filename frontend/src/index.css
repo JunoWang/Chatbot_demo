@@ -1,0 +1,4 @@
+@import "tailwindcss";
+
+@keyframes caret { 50% { opacity: 0; } }
+.streaming::after { content: "▍"; margin-left: 2px; animation: caret 1s steps(1) infinite; color: #64748b; }

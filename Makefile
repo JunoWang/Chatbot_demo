@@ -1,4 +1,4 @@
-.PHONY: install db migrate ingest eval-retrieval eval-sql eval-routing adk-web up down api test test-unit lint fmt seed deploy
+.PHONY: fe-install fe-dev fe-build install db migrate ingest eval-retrieval eval-sql eval-routing adk-web up down api test test-unit lint fmt seed deploy
 export PYTHONPATH := $(CURDIR)/backend
 
 COMPOSE = docker compose -f infra/docker-compose.yml
@@ -12,7 +12,16 @@ db: install
 	else uv run python infra/localdb.py && echo "Postgres (pgserver, no docker) in .pgdata/"; fi
 
 up: db
-	uv run uvicorn app.main:app --app-dir backend --port $(API_PORT) --reload
+	uv run uvicorn app.main:app --app-dir backend --port $(API_PORT) --reload --timeout-graceful-shutdown 3
+
+fe-install:
+	cd frontend && npm install
+
+fe-dev:
+	cd frontend && npx vite --port 5173
+
+fe-build:
+	cd frontend && npm run build
 
 down:
 	-$(COMPOSE) down 2>/dev/null

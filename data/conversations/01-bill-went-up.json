@@ -1,0 +1,14 @@
+{
+  "id": "01-bill-went-up",
+  "title": "Billing dispute: bill went up $15",
+  "scenario": "SQL + knowledge base",
+  "customer_id": "C001",
+  "turns": [
+    {"speaker": "rep", "text": "Thanks for calling Boost Mobile, this is Avery. How can I help?"},
+    {"speaker": "customer", "text": "Hi, yeah, I'm looking at my bill"},
+    {"speaker": "customer", "text": "and it's higher than last month."},
+    {"speaker": "customer", "text": "Why did my bill go up by like fifteen dollars?"},
+    {"speaker": "rep", "text": "Let me take a look at that for you."},
+    {"speaker": "customer", "text": "Can you just extend the discount I had?"}
+  ]
+}

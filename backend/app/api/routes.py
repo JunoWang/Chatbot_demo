@@ -58,6 +58,14 @@ async def customers(rep: str = Rep) -> list[dict]:
     return out
 
 
+@router.get("/scripts")
+async def scripts(rep: str = Rep) -> list[dict]:
+    import json
+
+    folder = REPO_ROOT / "data" / "conversations"
+    return [json.loads(p.read_text()) for p in sorted(folder.glob("*.json"))]
+
+
 class CreateIn(BaseModel):
     customer_id: str = Field(pattern=r"^C\d{3,6}$")
 
@@ -98,7 +106,7 @@ async def stream(
 
     async def gen():
         try:
-            yield "retry: 1500\n\n"
+            yield "retry: 1500\n\nevent: ping\ndata: {}\n\n"
             sent = after
             for ev in await asyncio.to_thread(bus.replay, conversation_id, after):
                 yield ev.encode()
@@ -107,9 +115,11 @@ async def stream(
                 if await request.is_disconnected():
                     break
                 try:
-                    ev = await asyncio.wait_for(q.get(), timeout=15)
+                    ev = await asyncio.wait_for(q.get(), timeout=5)
                 except TimeoutError:
-                    yield ": keep-alive\n\n"
+                    # Heartbeat the client can see (comments are invisible to EventSource);
+                    # no id, so it does not move Last-Event-ID.
+                    yield "event: ping\ndata: {}\n\n"
                     continue
                 if ev.id <= sent:
                     continue

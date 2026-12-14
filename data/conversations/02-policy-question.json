@@ -1,0 +1,12 @@
+{
+  "id": "02-policy-question",
+  "title": "Policy question: early termination",
+  "scenario": "Knowledge base",
+  "customer_id": "C006",
+  "turns": [
+    {"speaker": "rep", "text": "Thank you for calling DISH, my name is Blake."},
+    {"speaker": "customer", "text": "Hi Blake. I'm thinking about cancelling my TV service."},
+    {"speaker": "customer", "text": "Is there a fee if I cancel before my agreement ends?"},
+    {"speaker": "customer", "text": "And what do I do with the receiver?"}
+  ]
+}

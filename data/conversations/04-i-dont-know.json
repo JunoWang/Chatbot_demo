@@ -1,0 +1,11 @@
+{
+  "id": "04-i-dont-know",
+  "title": "Not in the knowledge base",
+  "scenario": "Agent says it doesn't know",
+  "customer_id": "C003",
+  "turns": [
+    {"speaker": "rep", "text": "Boost Mobile, Blake speaking."},
+    {"speaker": "customer", "text": "Hi, I'm a veteran."},
+    {"speaker": "customer", "text": "Do you have a military discount on any plans?"}
+  ]
+}
