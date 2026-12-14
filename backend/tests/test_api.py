@@ -280,3 +280,270 @@ def test_search_by_keyword_and_meaning(server, client):
     assert "keyword" in hit["matched"]
     hits = client.get("/api/search", params={"q": "why the bill increased after promotion"}).json()
     assert any("meaning" in h["matched"] for h in hits)
+
+
+# ------------------------------------------------------------------ auth
+def test_auth_rejects_bad_tokens(server):
+    from app.api import auth
+
+    good = auth.issue_token("rep1")
+    rep, exp, sig = good.rsplit(".", 2)
+    bad = [
+        "garbage",
+        f"rep1.{exp}.{'0' * 32}",  # wrong signature
+        f"rep2.{exp}.{sig}",  # signature for someone else
+        f"rep1.{int(exp) + 10}.{sig}",  # extended expiry
+        f"ghost.{exp}.{auth._sign(f'ghost.{exp}')}",  # signed but unknown rep
+        f"rep1.1.{auth._sign('rep1.1')}",  # expired
+    ]
+    for t in bad:
+        r = httpx.get(f"{server}/api/customers", headers={"Authorization": f"Bearer {t}"})
+        assert r.status_code == 401, t
+    assert httpx.get(f"{server}/api/customers", params={"token": good}).status_code == 200
+    assert (
+        httpx.post(f"{server}/api/login", json={"rep_id": "nobody", "password": "demo"}).status_code
+        == 401
+    )
+
+
+def test_every_api_route_needs_login(server):
+    from app.main import app
+
+    open_routes = {"/api/login"}
+    for route in app.routes:
+        path = getattr(route, "path", "")
+        if not path.startswith("/api") or path in open_routes:
+            continue
+        url = server + re.sub(r"\{[^}]+\}", "x", path)
+        for method in route.methods - {"HEAD", "OPTIONS"}:
+            r = httpx.request(method, url, json={}, timeout=10)
+            assert r.status_code == 401, (method, path, r.status_code)
+
+
+# ------------------------------------------------------------------ input checks
+def test_bad_inputs_are_rejected(server, client):
+    assert client.post("/api/conversations", json={"customer_id": "C99999"}).status_code == 404
+    conv = _new(client, "C006")
+    ev = f"/api/conversations/{conv}/events"
+    for body in (
+        {"seq": 0, "speaker": "customer", "text": "hi"},
+        {"seq": 1, "speaker": "robot", "text": "hi"},
+        {"seq": 1, "speaker": "customer", "text": ""},
+        {"seq": 1, "speaker": "customer", "text": "   "},
+        {"seq": 1, "speaker": "customer", "text": "x" * 2001},
+    ):
+        assert client.post(ev, json=body).status_code == 422, body
+    assert (
+        client.post(
+            "/api/conversations/cv_nope/events",
+            json={"seq": 1, "speaker": "customer", "text": "hi"},
+        ).status_code
+        == 404
+    )
+    assert (
+        client.post("/api/conversations/cv_nope/ask", json={"question": "hi?"}).status_code == 404
+    )
+    assert client.post("/api/conversations/cv_nope/end").status_code == 404
+    assert client.get("/api/conversations/cv_nope").status_code == 404
+    assert client.get("/api/conversations/cv_nope/stream").status_code == 404
+    assert (
+        client.post("/api/suggestions/sg_nope/feedback", json={"verdict": "accept"}).status_code
+        == 404
+    )
+    assert (
+        client.post("/api/suggestions/sg_nope/feedback", json={"verdict": "love it"}).status_code
+        == 422
+    )
+
+
+def test_bad_last_event_id_is_treated_as_start(server, client):
+    conv = _new(client, "C006")
+    for hdr in ("abc", "-5", ""):
+        sse = SSEReader(server, conv, _token(client))
+        sse.headers = {"Last-Event-ID": hdr}
+        sse.start()
+        sse.wait_for("overview")  # replayed from the start, no 500
+        sse.stop = True
+
+
+def test_edited_feedback_needs_the_edited_text(server, client):
+    conv = _new(client, "C006")
+    sse = SSEReader(server, conv, _token(client))
+    sse.start()
+    client.post(
+        f"/api/conversations/{conv}/events",
+        json={"seq": 1, "speaker": "customer", "text": "How do I set up AutoPay?"},
+    )
+    sid = sse.wait_for("suggestion.done")[0]["data"]["suggestion_id"]
+    fb = f"/api/suggestions/{sid}/feedback"
+    assert client.post(fb, json={"verdict": "accept_edited"}).status_code == 422
+    assert (
+        client.post(
+            fb, json={"verdict": "accept_edited", "edited_text": "Set up AutoPay in the app."}
+        ).status_code
+        == 201
+    )
+    assert client.post(fb, json={"verdict": "reject", "reason": "wrong topic"}).status_code == 201
+    sse.stop = True
+
+
+# ------------------------------------------------------------------ conversation rules
+def test_rep_speech_does_not_trigger_analysis(server, client):
+    from app.api.service import service
+
+    conv = _new(client, "C006")
+    before = service.analyses_started
+    r = client.post(
+        f"/api/conversations/{conv}/events",
+        json={"seq": 1, "speaker": "rep", "text": "How can I help you today?"},
+    )
+    assert r.json()["analysis"] == "not scheduled"
+    time.sleep(1.2)
+    assert service.analyses_started == before
+
+
+def test_events_after_end_are_refused(server, client):
+    conv = _new(client, "C006")
+    client.post(f"/api/conversations/{conv}/end")
+    r = client.post(
+        f"/api/conversations/{conv}/events",
+        json={"seq": 1, "speaker": "customer", "text": "Wait, one more thing?"},
+    )
+    assert r.status_code == 409
+    assert (
+        client.post(f"/api/conversations/{conv}/ask", json={"question": "late fee?"}).status_code
+        == 409
+    )
+    assert client.post(f"/api/conversations/{conv}/end").status_code == 409
+
+
+def test_new_sentence_retracts_streaming_suggestion_and_keeps_the_question(
+    server, client, monkeypatch
+):
+    """Customer keeps talking mid-stream: the partial card is retracted, and the next
+    analysis still covers the first sentence (it was never answered)."""
+    from app.api import service as svc
+
+    monkeypatch.setattr(svc, "DELTA_PAUSE_S", 0.4)
+    conv = _new(client, "C006")
+    sse = SSEReader(server, conv, _token(client))
+    sse.start()
+    client.post(
+        f"/api/conversations/{conv}/events",
+        json={"seq": 1, "speaker": "customer", "text": "How do I set up AutoPay?"},
+    )
+    sse.wait_for("suggestion.delta")
+    client.post(
+        f"/api/conversations/{conv}/events",
+        json={"seq": 2, "speaker": "customer", "text": "And is there a discount for it?"},
+    )
+    retracted = sse.wait_for("suggestion.retracted")[0]["data"]
+    done = sse.wait_for("suggestion.done", timeout=20)[0]["data"]
+    assert done["suggestion_id"] != retracted["suggestion_id"]
+    assert "AutoPay" in done["question"] and "discount" in done["question"]
+    sse.stop = True
+
+
+def test_ad_hoc_question_is_not_cancelled_by_speech(server, client, monkeypatch):
+    from app.api import service as svc
+
+    monkeypatch.setattr(svc, "DELTA_PAUSE_S", 0.2)
+    conv = _new(client, "C004")
+    sse = SSEReader(server, conv, _token(client))
+    sse.start()
+    client.post(
+        f"/api/conversations/{conv}/ask",
+        json={"question": "What is the proration policy for upgrades?"},
+    )
+    sse.wait_for("suggestion.delta")
+    client.post(
+        f"/api/conversations/{conv}/events",
+        json={"seq": 1, "speaker": "customer", "text": "Hello?"},
+    )
+    done = sse.wait_for("suggestion.done", timeout=15)
+    assert any(d["data"]["ad_hoc"] for d in done)
+    assert not [e for e in sse.events if e["type"] == "suggestion.retracted"]
+    sse.stop = True
+
+
+def test_writes_are_persisted_and_state_survives_a_restart(server, client):
+    from app.api.service import service
+
+    conv = _new(client, "C006")
+    sse = SSEReader(server, conv, _token(client))
+    sse.start()
+    client.post(
+        f"/api/conversations/{conv}/events",
+        json={"seq": 1, "speaker": "customer", "text": "How do I set up AutoPay?"},
+    )
+    sse.wait_for("suggestion.done")
+    sse.stop = True
+    service.convs.pop(conv)  # as if the process restarted: state comes back from Postgres
+    r = client.post(
+        f"/api/conversations/{conv}/events",
+        json={"seq": 1, "speaker": "customer", "text": "How do I set up AutoPay?"},
+    )
+    assert r.json()["duplicate"] is True
+    state = client.get(f"/api/conversations/{conv}").json()
+    assert [m["seq"] for m in state["messages"]] == [1]
+    assert len(state["suggestions"]) == 1
+    assert state["suggestions"][0]["prompt_version"]
+
+
+def test_concurrent_publishes_get_unique_ids():
+    import asyncio
+
+    from app.api.events import EventBus
+
+    async def go():
+        b = EventBus()
+        evs = await asyncio.gather(
+            *[b.publish("cv_conc_test", "progress", {"i": i}) for i in range(30)]
+        )
+        await b.drain()
+        return [e.id for e in evs]
+
+    ids = asyncio.run(go())
+    assert sorted(ids) == list(range(ids and min(ids), min(ids) + 30))
+
+
+# ------------------------------------------------------------------ search, upload
+def test_search_odd_queries(server, client):
+    for q in ("the", "", "'; DROP TABLE messages; --", "late & | ! fee"):
+        r = client.get("/api/search", params={"q": q})
+        assert r.status_code == 200 and isinstance(r.json(), list), q
+
+
+def test_document_upload_is_searchable(server, client, tmp_path, monkeypatch):
+    import shutil
+
+    from app.api import routes
+    from app.ingestion.run import ingest_dir
+    from app.tools.retrieval import search
+
+    from .conftest import REPO
+
+    shutil.copytree(REPO / "data" / "docs", tmp_path / "data" / "docs")
+    monkeypatch.setattr(routes, "REPO_ROOT", tmp_path)
+    body = {
+        "brand": "boost",
+        "doc_type": "policy",
+        "title": "Pet Insurance Add-on",
+        "body": "Boost customers can add pet insurance for $7.00 per month per pet.",
+        "effective_from": "2026-01-01",
+    }
+    try:
+        r = client.post("/api/documents", json=body)
+        assert r.status_code == 201, r.text
+        assert r.json()["doc_id"] == "boost/upload-pet-insurance-add-on"
+        res = __import__("asyncio").run(search("pet insurance", "boost", mode="fts"))
+        assert res.passages and res.passages[0].doc_id == "boost/upload-pet-insurance-add-on"
+        for bad in (
+            {**body, "title": "!!!"},
+            {**body, "brand": "att"},
+            {**body, "effective_from": "soon"},
+            {**body, "body": "short"},
+        ):
+            assert client.post("/api/documents", json=bad).status_code == 422, bad
+    finally:
+        __import__("asyncio").run(ingest_dir(REPO / "data" / "docs"))  # retire the upload

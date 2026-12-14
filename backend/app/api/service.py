@@ -28,6 +28,10 @@ DELTA_WORDS = 4
 DELTA_PAUSE_S = 0.02
 
 
+class ConversationEnded(Exception):
+    """The conversation was ended; no more events, questions or summaries."""
+
+
 @dataclass
 class ConvState:
     conversation_id: str
@@ -47,6 +51,7 @@ class ConversationService:
     def __init__(self) -> None:
         self.convs: dict[str, ConvState] = {}
         self._bg: set[asyncio.Task] = set()
+        self._tasks: set[asyncio.Task] = set()
         self.analyses_started = 0  # for tests/metrics
 
     # ------------------------------------------------------------------ helpers
@@ -67,6 +72,8 @@ class ConversationService:
         row = await asyncio.to_thread(store.get_conversation, conversation_id)
         if not row:
             raise KeyError(conversation_id)
+        if row["status"] == "ended":
+            raise ConversationEnded(conversation_id)
         ov = await asyncio.to_thread(pipeline.overview_for, row["customer_id"])
         st = ConvState(conversation_id, row["customer_id"], row["brand"], row["rep_id"], ov)
         msgs = await asyncio.to_thread(store.messages, conversation_id)
@@ -110,7 +117,9 @@ class ConversationService:
     async def ask(self, conversation_id: str, question: str) -> dict:
         """Rep's ad-hoc question: runs now, not debounced, not cancelled by speech."""
         st = await self._state(conversation_id)
-        asyncio.create_task(self._analyze(st, question=question, ad_hoc=True))
+        t = asyncio.create_task(self._analyze(st, question=question, ad_hoc=True))
+        self._tasks.add(t)  # keep a reference so the task is not garbage-collected
+        t.add_done_callback(self._tasks.discard)
         return {"accepted": True}
 
     # ------------------------------------------------------------------ analysis
@@ -150,9 +159,9 @@ class ConversationService:
             r = await asyncio.wait_for(
                 self._run(ctx, question, emit), timeout=get_settings().turn_deadline_s
             )
-            if not ad_hoc:
-                st.last_analyzed_seq = trigger
             if not r.need_suggestion:
+                if not ad_hoc:
+                    st.last_analyzed_seq = trigger
                 await emit("progress", {"stage": "idle", "reason": "no suggestion needed"})
                 return
             sid = r.suggestion_id
@@ -177,6 +186,10 @@ class ConversationService:
                     streamed = True
                     await asyncio.sleep(DELTA_PAUSE_S)
             await emit("suggestion.done", d)
+            # Only now is the question answered; a retracted card leaves it open so the
+            # next analysis still covers it.
+            if not ad_hoc:
+                st.last_analyzed_seq = trigger
             st.inflight_streamed = None
             self._background(store.save_suggestion, st.conversation_id, trigger, d)
         except asyncio.CancelledError:

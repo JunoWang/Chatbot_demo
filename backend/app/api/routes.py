@@ -8,12 +8,12 @@ from typing import Literal
 
 from fastapi import APIRouter, Header, HTTPException, Request
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.api.auth import REPS, Rep, issue_token
 from app.api.events import bus
 from app.api.search import search_history
-from app.api.service import service
+from app.api.service import ConversationEnded, service
 from app.config import REPO_ROOT
 from app.db import store
 
@@ -83,6 +83,16 @@ class EventIn(BaseModel):
     speaker: Literal["customer", "rep"]
     text: str = Field(min_length=1, max_length=2000)
 
+    @field_validator("text")
+    @classmethod
+    def _not_blank(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("text is blank")
+        return v.strip()
+
+
+ENDED = HTTPException(409, "conversation has ended")
+
 
 @router.post("/conversations/{conversation_id}/events", status_code=202)
 async def push_event(conversation_id: str, body: EventIn, rep: str = Rep) -> dict:
@@ -90,6 +100,8 @@ async def push_event(conversation_id: str, body: EventIn, rep: str = Rep) -> dic
         return await service.push_event(conversation_id, body.seq, body.speaker, body.text)
     except KeyError:
         raise HTTPException(404, "unknown conversation") from None
+    except ConversationEnded:
+        raise ENDED from None
 
 
 @router.get("/conversations/{conversation_id}/stream")
@@ -101,7 +113,8 @@ async def stream(
 ) -> StreamingResponse:
     if not await asyncio.to_thread(store.get_conversation, conversation_id):
         raise HTTPException(404, "unknown conversation")
-    after = int(last_event_id or request.query_params.get("last_event_id") or 0)
+    raw = last_event_id or request.query_params.get("last_event_id") or "0"
+    after = int(raw) if raw.isdigit() else 0  # a malformed id replays from the start
     q = bus.subscribe(conversation_id)
 
     async def gen():
@@ -145,12 +158,20 @@ async def ask(conversation_id: str, body: AskIn, rep: str = Rep) -> dict:
         return await service.ask(conversation_id, body.question)
     except KeyError:
         raise HTTPException(404, "unknown conversation") from None
+    except ConversationEnded:
+        raise ENDED from None
 
 
 class FeedbackIn(BaseModel):
     verdict: Literal["accept", "accept_edited", "reject"]
     reason: str | None = None
     edited_text: str | None = None
+
+    @model_validator(mode="after")
+    def _edit_has_text(self) -> FeedbackIn:
+        if self.verdict == "accept_edited" and not (self.edited_text or "").strip():
+            raise ValueError("accept_edited needs edited_text")
+        return self
 
 
 @router.post("/suggestions/{suggestion_id}/feedback", status_code=201)
@@ -171,6 +192,8 @@ async def end(conversation_id: str, rep: str = Rep) -> dict:
         return await service.end(conversation_id)
     except KeyError:
         raise HTTPException(404, "unknown conversation") from None
+    except ConversationEnded:
+        raise ENDED from None
 
 
 @router.get("/conversations/{conversation_id}")
@@ -205,6 +228,8 @@ async def upload_document(body: DocIn, rep: str = Rep) -> dict:
     from app.ingestion.run import ingest_dir
 
     slug = re.sub(r"[^a-z0-9]+", "-", body.title.lower()).strip("-")[:60]
+    if len(slug) < 3:
+        raise HTTPException(422, "title needs at least a few letters or digits")
     path = REPO_ROOT / "data" / "docs" / body.brand / f"upload-{slug}.md"
     path.write_text(
         f"---\nbrand: {body.brand}\ndoc_type: {body.doc_type}\ntitle: {body.title}\n"

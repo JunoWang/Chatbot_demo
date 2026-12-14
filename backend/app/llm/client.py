@@ -63,16 +63,24 @@ def _load_dotenv_into_environ() -> None:
             os.environ[key.strip()] = value.strip()
 
 
-_SEM: Any = None
+_SEM: Any = None  # loop -> semaphore
 
 
 def _semaphore():
+    """Per-instance limit on concurrent model calls. One semaphore per event loop: an
+    asyncio.Semaphore is bound to the loop that first waits on it, and the CLI, evals
+    and tests each run their own loop."""
     import asyncio
+    import weakref
 
     global _SEM
     if _SEM is None:
-        _SEM = asyncio.Semaphore(get_settings().llm_max_concurrency)
-    return _SEM
+        _SEM = weakref.WeakKeyDictionary()
+    loop = asyncio.get_running_loop()
+    sem = _SEM.get(loop)
+    if sem is None:
+        sem = _SEM[loop] = asyncio.Semaphore(get_settings().llm_max_concurrency)
+    return sem
 
 
 def _record(

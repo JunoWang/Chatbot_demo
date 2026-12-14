@@ -37,7 +37,9 @@ class EventBus:
 
     async def publish(self, conversation_id: str, type_: str, data: dict) -> SSEEvent:
         if conversation_id not in self._next:
-            self._next[conversation_id] = await asyncio.to_thread(self._max_id, conversation_id)
+            start = await asyncio.to_thread(self._max_id, conversation_id)
+            # Another publish may have started the counter while we waited.
+            self._next[conversation_id] = max(self._next.get(conversation_id, 0), start)
         self._next[conversation_id] += 1
         ev = SSEEvent(self._next[conversation_id], type_, data)
         log = self._log[conversation_id]
