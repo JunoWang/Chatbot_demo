@@ -196,6 +196,32 @@ async def end(conversation_id: str, rep: str = Rep) -> dict:
         raise ENDED from None
 
 
+class SummaryIn(BaseModel):
+    summary: str = Field(min_length=10, max_length=4000)
+
+
+@router.post("/conversations/{conversation_id}/summary")
+async def confirm_summary(conversation_id: str, body: SummaryIn, rep: str = Rep) -> dict:
+    """The rep confirms the post-call summary, edited or not; search uses the new text."""
+    from app.config import get_settings
+    from app.llm import client as llm
+
+    conv = await asyncio.to_thread(store.get_conversation, conversation_id)
+    if not conv:
+        raise HTTPException(404, "unknown conversation")
+    try:
+        emb = (await llm.embed([body.summary], task="RETRIEVAL_DOCUMENT"))[0]
+        model = get_settings().model_embedding
+    except Exception:
+        emb, model = None, None
+    s = await asyncio.to_thread(
+        store.confirm_summary, conversation_id, body.summary, rep, emb, model
+    )
+    if s is None:
+        raise HTTPException(409, "end the conversation first")
+    return s
+
+
 @router.get("/conversations/{conversation_id}")
 async def get_conversation(conversation_id: str, rep: str = Rep) -> dict:
     conv = await asyncio.to_thread(store.get_conversation, conversation_id)

@@ -37,9 +37,9 @@ def _write(row: dict) -> None:
             c.execute(
                 "INSERT INTO llm_calls (trace_id, suggestion_id, step, model, prompt_version, "
                 "input_redacted, output_redacted, prompt_tokens, completion_tokens, latency_ms, "
-                "retries, error, retrieved) VALUES (%(trace_id)s, %(suggestion_id)s, %(step)s, "
+                "retries, error, retrieved, at) VALUES (%(trace_id)s, %(suggestion_id)s, %(step)s, "
                 "%(model)s, %(prompt_version)s, %(input)s, %(output)s, %(pt)s, %(ct)s, "
-                "%(latency_ms)s, %(retries)s, %(error)s, %(retrieved)s)",
+                "%(latency_ms)s, %(retries)s, %(error)s, %(retrieved)s, %(at)s)",
                 row,
             )
     except Exception:
@@ -57,8 +57,13 @@ def record(
     retries: int,
     error: str | None,
 ) -> None:
+    from datetime import UTC, datetime, timedelta
+
     ctx = CALL_CTX.get() or {}
     row = {
+        # When the call started. Rows are written by background threads, so the
+        # database's now() would order them by write time, not call time.
+        "at": datetime.now(UTC) - timedelta(milliseconds=latency_ms),
         "trace_id": ctx.get("trace_id"),
         "suggestion_id": ctx.get("suggestion_id"),
         "step": ctx.get("step") or role,

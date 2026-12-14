@@ -28,16 +28,25 @@ function OverviewCard({ o }: { o: Overview }) {
 }
 
 function SummaryCard({ conv, s, onChange }: { conv: string; s: Summary; onChange: (s: Summary) => void }) {
-  const [confirmed, setConfirmed] = useState(false);
+  const [confirmed, setConfirmed] = useState(!!s.confirmed_by);
+  const [saving, setSaving] = useState(false);
+  const [err, setErr] = useState("");
+  async function confirm() {
+    setSaving(true); setErr("");
+    try { onChange(await api.confirmSummary(conv, s.summary)); setConfirmed(true); }
+    catch { setErr("Summary not saved. Try again."); }
+    finally { setSaving(false); }
+  }
   return (
     <div className="rounded-lg bg-white border-2 border-emerald-500 p-3 text-sm space-y-2">
-      <div className="font-semibold">Post-call summary {confirmed && <span className="text-emerald-700 text-xs">· saved to CRM</span>}</div>
+      <div className="font-semibold">Post-call summary {confirmed && <span className="text-emerald-700 text-xs">· saved{s.edited ? " (edited)" : ""}</span>}</div>
       <textarea disabled={confirmed} className="w-full border rounded p-2 text-sm h-28" value={s.summary} onChange={(e) => onChange({ ...s, summary: e.target.value })} />
       <div className="text-xs"><span className="text-slate-500">Reason code:</span> {s.reason_code}</div>
       {s.follow_ups.length > 0 && (
         <ul className="list-disc ml-4 text-xs">{s.follow_ups.map((f, i) => <li key={i}>{f}</li>)}</ul>
       )}
-      {!confirmed && <button className="px-3 py-1 rounded bg-emerald-600 text-white text-xs" onClick={() => setConfirmed(true)}>Confirm summary</button>}
+      {!confirmed && <button disabled={saving || s.summary.trim().length < 10} className="px-3 py-1 rounded bg-emerald-600 text-white text-xs disabled:opacity-40" onClick={confirm}>{saving ? "Saving…" : "Confirm summary"}</button>}
+      {err && <div role="alert" className="text-xs text-red-700">{err}</div>}
       <div className="text-[10px] text-slate-400">conversation {conv} · {s.generated_by}</div>
     </div>
   );
@@ -48,6 +57,7 @@ const STAGE: Record<string, string> = { planning: "Understanding the question…
 export default function Sidebar({ conv, stream }: { conv: string | null; stream: ReturnType<typeof useStream> }) {
   const [q, setQ] = useState("");
   const [ending, setEnding] = useState(false);
+  const [actionErr, setActionErr] = useState("");
   const { cards, progress, overview, summary, error, link } = stream;
   const down = link === "unavailable";
   return (
@@ -76,12 +86,25 @@ export default function Sidebar({ conv, stream }: { conv: string | null; stream:
         {conv && !cards.length && !progress && <p className="text-xs text-slate-400">Suggestions appear here while the customer talks.</p>}
       </div>
       <div className="p-3 border-t space-y-2">
-        <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); if (conv && q.trim()) { api.ask(conv, q.trim()); setQ(""); } }}>
+        {actionErr && <div role="alert" className="text-xs text-red-700">{actionErr}</div>}
+        <form className="flex gap-2" onSubmit={async (e) => {
+          e.preventDefault();
+          if (!conv || !q.trim()) return;
+          setActionErr("");
+          try { await api.ask(conv, q.trim()); setQ(""); }
+          catch { setActionErr("Question not sent (assist unavailable). Try again."); }
+        }}>
           <input disabled={!conv || down} className="flex-1 border rounded px-3 py-2 text-sm" placeholder="Ask the assistant…" value={q} onChange={(e) => setQ(e.target.value)} />
           <button disabled={!conv || down} className="px-3 rounded bg-slate-900 text-white text-sm disabled:opacity-40">Ask</button>
         </form>
         <button disabled={!conv || ending || !!summary} className="w-full text-sm py-1.5 rounded border border-slate-300 hover:bg-white disabled:opacity-40"
-          onClick={async () => { if (!conv) return; setEnding(true); try { stream.setSummary(await api.end(conv)); } finally { setEnding(false); } }}>
+          onClick={async () => {
+            if (!conv) return;
+            setEnding(true); setActionErr("");
+            try { stream.setSummary(await api.end(conv)); }
+            catch { setActionErr("Could not end the call (assist unavailable). Try again."); }
+            finally { setEnding(false); }
+          }}>
           {ending ? "Summarizing…" : "End call & summarize"}
         </button>
       </div>

@@ -29,7 +29,10 @@ export type SuggestionDone = {
   degradation_level: number; degradation_reason: string | null;
   steps: Step[]; model_version: string | null; prompt_version: string; total_ms: number;
 };
-export type Summary = { summary: string; reason_code: string; follow_ups: string[]; generated_by?: string };
+export type Summary = {
+  summary: string; reason_code: string; follow_ups: string[]; generated_by?: string;
+  confirmed_by?: string; edited?: boolean;
+};
 export type SearchHit = {
   conversation_id: string; customer_id: string; brand: string; started_at: string;
   status: string; reason_code: string | null; summary: string | null; snippet?: string;
@@ -63,6 +66,8 @@ export const api = {
   feedback: (sid: string, verdict: string, reason?: string, edited_text?: string) =>
     call("POST", `/api/suggestions/${sid}/feedback`, { verdict, reason, edited_text }),
   end: (conv: string) => call<Summary>("POST", `/api/conversations/${conv}/end`),
+  confirmSummary: (conv: string, summary: string) =>
+    call<Summary>("POST", `/api/conversations/${conv}/summary`, { summary }),
   search: (q: string) => call<SearchHit[]>("GET", `/api/search?q=${encodeURIComponent(q)}`),
   health: async () => {
     try { return (await fetch(API_BASE + "/healthz", { cache: "no-store" })).ok; } catch { return false; }

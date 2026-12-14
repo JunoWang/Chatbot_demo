@@ -547,3 +547,39 @@ def test_document_upload_is_searchable(server, client, tmp_path, monkeypatch):
             assert client.post("/api/documents", json=bad).status_code == 422, bad
     finally:
         __import__("asyncio").run(ingest_dir(REPO / "data" / "docs"))  # retire the upload
+
+
+def test_confirm_edited_summary(server, client):
+    conv = _new(client, "C006")
+    url = f"/api/conversations/{conv}/summary"
+    assert client.post(url, json={"summary": "Too early to confirm this."}).status_code == 409
+    assert (
+        client.post(
+            "/api/conversations/cv_nope/summary", json={"summary": "Nothing to see here."}
+        ).status_code
+        == 404
+    )
+    client.post(
+        f"/api/conversations/{conv}/events",
+        json={"seq": 1, "speaker": "customer", "text": "How do I set up AutoPay?"},
+    )
+    time.sleep(1.5)
+    generated = client.post(f"/api/conversations/{conv}/end").json()["summary"]
+    assert client.post(url, json={"summary": "short"}).status_code == 422
+
+    edited = "Customer set up AutoPay with a debit card; walked through the app steps."
+    s = client.post(url, json={"summary": edited}).json()
+    assert s["summary"] == edited and s["edited"] is True and s["confirmed_by"] == "rep1"
+    assert s["generated_summary"] == generated and s["confirmed_at"]
+    conv_row = client.get(f"/api/conversations/{conv}").json()["conversation"]
+    assert conv_row["summary_text"] == edited and conv_row["summary"]["edited"] is True
+
+    # confirming the generated text unchanged is not an edit
+    s = client.post(url, json={"summary": generated}).json()
+    assert s["edited"] is False and s["generated_summary"] == generated
+
+    # search uses the confirmed text (confirm the edit again; the last call reset it)
+    client.post(url, json={"summary": edited})
+    hits = client.get("/api/search", params={"q": "set up AutoPay with a debit card"}).json()
+    hit = next(h for h in hits if h["conversation_id"] == conv)
+    assert "meaning" in hit["matched"] and hit["summary"] == edited

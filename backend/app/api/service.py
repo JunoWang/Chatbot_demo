@@ -24,8 +24,12 @@ from app.api.events import bus
 from app.config import get_settings
 from app.db import store
 
-DELTA_WORDS = 4
-DELTA_PAUSE_S = 0.02
+# The answer is validated before any of it is sent, then typed out at a pace a rep can
+# see (about 0.8 s for 40 words). At 20 ms per chunk the whole card arrived within one
+# browser frame or hiccup and looked like a single block. The first chunk goes out at
+# once, so time to first text is unchanged.
+DELTA_WORDS = 3
+DELTA_PAUSE_S = 0.06
 
 
 class ConversationEnded(Exception):

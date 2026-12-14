@@ -16,6 +16,7 @@ export default function SuggestionCard({ card }: { card: Card }) {
   const [editing, setEditing] = useState(false);
   const [edited, setEdited] = useState(card.text);
   const [reason, setReason] = useState("");
+  const [fbErr, setFbErr] = useState("");
   const low = d?.confidence === "low";
   const level = d?.degradation_level ?? 0;
   const invalid = d && d.validation && d.validation.ok === false;
@@ -25,11 +26,18 @@ export default function SuggestionCard({ card }: { card: Card }) {
 
   async function send(verdict: string) {
     if (!d) return;
-    await api.feedback(d.suggestion_id, verdict, verdict === "reject" ? reason || "not helpful" : undefined,
-      verdict === "accept_edited" ? edited : undefined);
-    setFb(verdict);
-    setEditing(false);
+    setFbErr("");
+    try {
+      await api.feedback(d.suggestion_id, verdict, verdict === "reject" ? reason || "not helpful" : undefined,
+        verdict === "accept_edited" ? edited : undefined);
+      setFb(verdict);
+      setEditing(false);
+    } catch {
+      setFbErr("Feedback not saved (assist unavailable). Try again.");
+    }
   }
+  // Start editing from the full answer, not the text streamed when the card first mounted.
+  const startEdit = () => { setEdited(card.text); setEditing(true); };
 
   return (
     <div className={`rounded-lg bg-white border-2 ${border} p-3 text-sm space-y-2`}>
@@ -86,13 +94,13 @@ export default function SuggestionCard({ card }: { card: Card }) {
         <div className="flex items-center gap-1 pt-1 text-xs">
           {fb ? <span className="text-slate-500">Feedback saved: {fb.replace("_", " ")}</span> : editing ? (
             <>
-              <button className="px-2 py-1 rounded bg-sky-600 text-white" onClick={() => send("accept_edited")}>Save edit</button>
+              <button disabled={!edited.trim()} className="px-2 py-1 rounded bg-sky-600 text-white disabled:opacity-40" onClick={() => send("accept_edited")}>Save edit</button>
               <button className="px-2 py-1 rounded border" onClick={() => setEditing(false)}>Cancel</button>
             </>
           ) : (
             <>
               <button className="px-2 py-1 rounded border hover:bg-emerald-50" onClick={() => send("accept")}>✓ Use</button>
-              {d.answer && <button className="px-2 py-1 rounded border hover:bg-sky-50" onClick={() => setEditing(true)}>✎ Edit & use</button>}
+              {d.answer && <button className="px-2 py-1 rounded border hover:bg-sky-50" onClick={startEdit}>✎ Edit & use</button>}
               <select className="ml-auto border rounded px-1 py-1" value={reason} onChange={(e) => setReason(e.target.value)}>
                 <option value="">reason…</option><option>wrong</option><option>not relevant</option><option>too slow</option><option>wrong brand</option>
               </select>
@@ -101,6 +109,7 @@ export default function SuggestionCard({ card }: { card: Card }) {
           )}
         </div>
       )}
+      {fbErr && <div role="alert" className="text-xs text-red-700">{fbErr}</div>}
       {debug && d && <DebugDrawer d={d} />}
     </div>
   );

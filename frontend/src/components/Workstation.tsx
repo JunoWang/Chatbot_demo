@@ -30,7 +30,9 @@ export default function Workstation() {
 
   async function start(cid = customer) {
     setPlaying(false);
-    const c = await api.createConversation(cid);
+    let c;
+    try { c = await api.createConversation(cid); setLoadErr(""); }
+    catch { setLoadErr("Could not start a call: assist backend unavailable."); return null; }
     stream.setOverview(c.overview);
     seq.current = 0; cursor.current = 0;
     setTurns([]);
@@ -69,8 +71,7 @@ export default function Workstation() {
   async function playScript() {
     if (!script) return;
     setCustomer(script.customer_id);
-    await start(script.customer_id);
-    setPlaying(true);
+    if (await start(script.customer_id)) setPlaying(true);
   }
 
   return (

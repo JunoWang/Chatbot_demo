@@ -1,4 +1,4 @@
-.PHONY: fe-install fe-dev fe-build install db migrate ingest eval eval-e2e eval-ci eval-baseline eval-models eval-judge eval-adk eval-report eval-retrieval eval-sql eval-routing adk-web up down api test test-unit lint fmt seed deploy
+.PHONY: fe-install fe-dev fe-build fe-test e2e install db migrate ingest eval eval-e2e eval-ci eval-baseline eval-models eval-judge eval-adk eval-report eval-retrieval eval-sql eval-routing adk-web up down api test test-unit lint fmt seed deploy
 export PYTHONPATH := $(CURDIR)/backend
 
 COMPOSE = docker compose -f infra/docker-compose.yml
@@ -22,6 +22,12 @@ fe-dev:
 
 fe-build:
 	cd frontend && npm run build
+
+fe-test:  ## frontend type check + component tests (jsdom)
+	cd frontend && npx tsc -b && npx vitest run
+
+e2e:  ## browser tests in the installed Chrome; own backend on :8091/:8092, own databases
+	cd frontend && npx playwright test
 
 down:
 	-$(COMPOSE) down 2>/dev/null

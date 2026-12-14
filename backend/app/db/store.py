@@ -131,3 +131,55 @@ def end_conversation(
                 conversation_id,
             ),
         )
+
+
+def confirm_summary(
+    conversation_id: str,
+    summary_text: str,
+    rep_id: str,
+    embedding: list[float] | None,
+    model: str | None,
+) -> dict | None:
+    """The rep's confirmed (possibly edited) post-call summary. Returns the new summary,
+    or None if the conversation has not ended."""
+    import numpy as np
+    from pgvector.psycopg import register_vector
+
+    with app_conn() as c:
+        register_vector(c)
+        row = c.execute(
+            "SELECT summary FROM conversations WHERE conversation_id = %s AND status = 'ended'",
+            (conversation_id,),
+        ).fetchone()
+        if not row or row["summary"] is None:
+            return None
+        s = dict(row["summary"])
+        s["edited"] = summary_text.strip() != (s.get("generated_summary") or s["summary"]).strip()
+        s.setdefault("generated_summary", s["summary"])
+        from datetime import UTC, datetime
+
+        s.update(
+            summary=summary_text.strip(),
+            confirmed_by=rep_id,
+            confirmed_at=datetime.now(UTC).isoformat(timespec="seconds"),
+        )
+        if embedding is not None:
+            c.execute(
+                "UPDATE conversations SET summary = %s, summary_text = %s, "
+                "summary_embedding = %s, summary_embedding_model = %s "
+                "WHERE conversation_id = %s",
+                (
+                    json.dumps(s),
+                    s["summary"],
+                    np.asarray(embedding, np.float32),
+                    model,
+                    conversation_id,
+                ),
+            )
+        else:
+            c.execute(
+                "UPDATE conversations SET summary = %s, summary_text = %s "
+                "WHERE conversation_id = %s",
+                (json.dumps(s), s["summary"], conversation_id),
+            )
+        return s

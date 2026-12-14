@@ -119,3 +119,43 @@ async def test_trace_lookup_by_suggestion_id(monkeypatch):
     m = metrics.metrics(60)
     assert m["suggestions"] >= 1 and m["latency_ms"]["p95"] is not None
     assert m["llm"] and "token_cost_usd" in m
+
+
+@db
+def test_llm_call_rows_keep_call_order_even_if_written_out_of_order():
+    """Rows are written by background threads; `at` must be the call time, not the
+    write time, or a trace can list a retry before the call that failed."""
+    import time
+    import uuid
+
+    from app.db.conn import app_conn
+    from app.observability import llm_records
+
+    tid = uuid.uuid4().hex
+    rows = []
+    real_write = llm_records._write
+    llm_records._write = rows.append  # capture instead of writing
+    try:
+        tok = llm_records.set_context(trace_id=tid, suggestion_id=f"sg_o{tid[:8]}", step="sql")
+        for n in (1, 2):
+            llm_records.record(
+                role="sql",
+                model="m",
+                messages=[{"role": "user", "content": f"call {n}"}],
+                output=f"out {n}",
+                usage=None,
+                latency_ms=5,
+                retries=0,
+                error=None,
+            )
+            time.sleep(0.01)
+        llm_records.CALL_CTX.reset(tok)
+    finally:
+        llm_records._write = real_write
+    for r in reversed(rows):  # second call written first
+        real_write(r)
+    with app_conn() as c:
+        got = c.execute(
+            "SELECT output_redacted FROM llm_calls WHERE trace_id = %s ORDER BY at", (tid,)
+        ).fetchall()
+    assert [g["output_redacted"] for g in got] == ["out 1", "out 2"]
