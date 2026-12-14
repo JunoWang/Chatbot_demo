@@ -58,6 +58,8 @@ async def summarize(messages: list[dict], suggestions: list[dict]) -> dict:
             timeout=20,
         )
         obj = json.loads(re.search(r"\{.*\}", resp.choices[0].message.content, re.S).group(0))
+        if not isinstance(obj.get("summary"), str) or not obj["summary"].strip():
+            return _fallback(messages, suggestions)
         if obj.get("reason_code") not in REASONS:
             obj["reason_code"] = "other"
         obj["follow_ups"] = [str(x) for x in obj.get("follow_ups") or []]

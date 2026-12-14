@@ -1,0 +1,206 @@
+"""HTTP API (design doc 5.6)."""
+
+from __future__ import annotations
+
+import asyncio
+import re
+from typing import Literal
+
+from fastapi import APIRouter, Header, HTTPException, Request
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field
+
+from app.api.auth import REPS, Rep, issue_token
+from app.api.events import bus
+from app.api.search import search_history
+from app.api.service import service
+from app.config import REPO_ROOT
+from app.db import store
+
+router = APIRouter(prefix="/api")
+DEMO_CUSTOMERS = {
+    "C001": "Promotion expired: bill up $15",
+    "C002": "Duplicate charge in November",
+    "C003": "Late fee after paying late",
+    "C004": "Prorated package upgrade",
+    "C005": "Open ticket: roaming charge dispute",
+    "C006": "Normal account (control)",
+}
+
+
+class LoginIn(BaseModel):
+    rep_id: str
+    password: str
+
+
+@router.post("/login")
+async def login(body: LoginIn) -> dict:
+    if body.rep_id not in REPS or body.password != "demo":
+        raise HTTPException(401, "invalid login")
+    return {"token": issue_token(body.rep_id), "rep_id": body.rep_id, "name": REPS[body.rep_id]}
+
+
+@router.get("/customers")
+async def customers(rep: str = Rep) -> list[dict]:
+    from app.agent.pipeline import overview_for
+
+    out = []
+    for cid, scenario in DEMO_CUSTOMERS.items():
+        ov = await asyncio.to_thread(overview_for, cid)
+        out.append(
+            {
+                "customer_id": cid,
+                "scenario": scenario,
+                "brand": ov["brand"],
+                "name": f"{ov['first_name']} {ov['last_name']}",
+            }
+        )
+    return out
+
+
+class CreateIn(BaseModel):
+    customer_id: str = Field(pattern=r"^C\d{3,6}$")
+
+
+@router.post("/conversations", status_code=201)
+async def create_conversation(body: CreateIn, rep: str = Rep) -> dict:
+    try:
+        return await service.create(body.customer_id, rep)
+    except LookupError:
+        raise HTTPException(404, "unknown customer") from None
+
+
+class EventIn(BaseModel):
+    seq: int = Field(ge=1)
+    speaker: Literal["customer", "rep"]
+    text: str = Field(min_length=1, max_length=2000)
+
+
+@router.post("/conversations/{conversation_id}/events", status_code=202)
+async def push_event(conversation_id: str, body: EventIn, rep: str = Rep) -> dict:
+    try:
+        return await service.push_event(conversation_id, body.seq, body.speaker, body.text)
+    except KeyError:
+        raise HTTPException(404, "unknown conversation") from None
+
+
+@router.get("/conversations/{conversation_id}/stream")
+async def stream(
+    conversation_id: str,
+    request: Request,
+    rep: str = Rep,
+    last_event_id: str | None = Header(default=None),
+) -> StreamingResponse:
+    if not await asyncio.to_thread(store.get_conversation, conversation_id):
+        raise HTTPException(404, "unknown conversation")
+    after = int(last_event_id or request.query_params.get("last_event_id") or 0)
+    q = bus.subscribe(conversation_id)
+
+    async def gen():
+        try:
+            yield "retry: 1500\n\n"
+            sent = after
+            for ev in await asyncio.to_thread(bus.replay, conversation_id, after):
+                yield ev.encode()
+                sent = ev.id
+            while True:
+                if await request.is_disconnected():
+                    break
+                try:
+                    ev = await asyncio.wait_for(q.get(), timeout=15)
+                except TimeoutError:
+                    yield ": keep-alive\n\n"
+                    continue
+                if ev.id <= sent:
+                    continue
+                yield ev.encode()
+                sent = ev.id
+        finally:
+            bus.unsubscribe(conversation_id, q)
+
+    return StreamingResponse(
+        gen(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
+
+
+class AskIn(BaseModel):
+    question: str = Field(min_length=2, max_length=1000)
+
+
+@router.post("/conversations/{conversation_id}/ask", status_code=202)
+async def ask(conversation_id: str, body: AskIn, rep: str = Rep) -> dict:
+    try:
+        return await service.ask(conversation_id, body.question)
+    except KeyError:
+        raise HTTPException(404, "unknown conversation") from None
+
+
+class FeedbackIn(BaseModel):
+    verdict: Literal["accept", "accept_edited", "reject"]
+    reason: str | None = None
+    edited_text: str | None = None
+
+
+@router.post("/suggestions/{suggestion_id}/feedback", status_code=201)
+async def feedback(suggestion_id: str, body: FeedbackIn, rep: str = Rep) -> dict:
+    await service.drain()  # the suggestion row may still be being written
+    if not await asyncio.to_thread(store.get_suggestion, suggestion_id):
+        raise HTTPException(404, "unknown suggestion")
+    await asyncio.to_thread(
+        store.add_feedback, suggestion_id, rep, body.verdict, body.reason, body.edited_text
+    )
+    return {"ok": True}
+
+
+@router.post("/conversations/{conversation_id}/end")
+async def end(conversation_id: str, rep: str = Rep) -> dict:
+    try:
+        await service.drain()
+        return await service.end(conversation_id)
+    except KeyError:
+        raise HTTPException(404, "unknown conversation") from None
+
+
+@router.get("/conversations/{conversation_id}")
+async def get_conversation(conversation_id: str, rep: str = Rep) -> dict:
+    conv = await asyncio.to_thread(store.get_conversation, conversation_id)
+    if not conv:
+        raise HTTPException(404, "unknown conversation")
+    conv.pop("summary_embedding", None)
+    return {
+        "conversation": conv,
+        "messages": await asyncio.to_thread(store.messages, conversation_id),
+        "suggestions": await asyncio.to_thread(store.suggestions, conversation_id),
+    }
+
+
+@router.get("/search")
+async def search(q: str, limit: int = 10, rep: str = Rep) -> list[dict]:
+    return await search_history(q, limit)
+
+
+class DocIn(BaseModel):
+    brand: Literal["boost", "dish"]
+    doc_type: Literal["policy", "faq", "procedure", "plan"]
+    title: str = Field(min_length=3, max_length=200)
+    body: str = Field(min_length=20, max_length=100_000)
+    effective_from: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    effective_to: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+
+
+@router.post("/documents", status_code=201)
+async def upload_document(body: DocIn, rep: str = Rep) -> dict:
+    from app.ingestion.run import ingest_dir
+
+    slug = re.sub(r"[^a-z0-9]+", "-", body.title.lower()).strip("-")[:60]
+    path = REPO_ROOT / "data" / "docs" / body.brand / f"upload-{slug}.md"
+    path.write_text(
+        f"---\nbrand: {body.brand}\ndoc_type: {body.doc_type}\ntitle: {body.title}\n"
+        f"effective_from: {body.effective_from}\neffective_to: {body.effective_to or ''}\n---\n"
+        f"# {body.title}\n\n{body.body.strip()}\n",
+        encoding="utf-8",
+    )
+    stats = await ingest_dir(REPO_ROOT / "data" / "docs")
+    return {"doc_id": f"{body.brand}/upload-{slug}", "ingestion": stats.as_dict()}

@@ -60,6 +60,18 @@ def _load_dotenv_into_environ() -> None:
             os.environ[key.strip()] = value.strip()
 
 
+_SEM: Any = None
+
+
+def _semaphore():
+    import asyncio
+
+    global _SEM
+    if _SEM is None:
+        _SEM = asyncio.Semaphore(get_settings().llm_max_concurrency)
+    return _SEM
+
+
 async def complete(
     role: Role,
     messages: list[dict[str, Any]],
@@ -70,14 +82,15 @@ async def complete(
 ) -> Any:
     """Chat completion with the model configured for `role`."""
     _load_dotenv_into_environ()
-    return await litellm.acompletion(
-        model=model_for(role),
-        messages=messages,
-        temperature=temperature,
-        response_format=response_format,
-        timeout=kwargs.pop("timeout", get_settings().llm_timeout_s),
-        **kwargs,
-    )
+    async with _semaphore():
+        return await litellm.acompletion(
+            model=model_for(role),
+            messages=messages,
+            temperature=temperature,
+            response_format=response_format,
+            timeout=kwargs.pop("timeout", get_settings().llm_timeout_s),
+            **kwargs,
+        )
 
 
 def usage_of(resp: Any) -> dict:

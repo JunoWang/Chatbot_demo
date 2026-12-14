@@ -39,6 +39,13 @@ class Settings(BaseSettings):
     embedding_dim: int = 768
 
     llm_timeout_s: float = 30.0
+    llm_max_concurrency: int = 16  # per-instance cap on in-flight model calls
+
+    # API
+    auth_secret: str = "dev-only-auth-secret"
+    debounce_ms: int = 800
+    turn_deadline_s: float = 20.0
+    agent_engine: str = "pipeline"  # pipeline | adk
 
     # Retrieval: below this top cosine similarity the tool returns "no confident result".
     # Calibrated per embedding model with evals/retrieval_eval.py.
