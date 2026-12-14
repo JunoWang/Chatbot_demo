@@ -38,6 +38,10 @@ class Settings(BaseSettings):
 
     llm_timeout_s: float = 30.0
 
+    # Retrieval: below this top cosine similarity the tool returns "no confident result".
+    # Calibrated per embedding model with evals/retrieval_eval.py.
+    retrieval_min_similarity: float = 0.25
+
 
 @lru_cache
 def get_settings() -> Settings:

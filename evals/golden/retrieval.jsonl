@@ -1,0 +1,42 @@
+{"id": "r01", "brand": "boost", "question": "How much is the late fee if I pay after the due date?", "expect": [{"doc_id": "boost/late-fees", "section": "When a late fee applies"}]}
+{"id": "r02", "brand": "dish", "question": "How much is the late fee if I pay after the due date?", "expect": [{"doc_id": "dish/late-fees", "section": "When a late fee applies"}]}
+{"id": "r03", "brand": "boost", "question": "Can you waive my late fee this one time?", "expect": [{"doc_id": "boost/late-fees", "section": "Waiving a late fee"}, {"doc_id": "boost/billing-faq", "section": "remove my late fee"}]}
+{"id": "r04", "brand": "dish", "question": "Can a rep waive my late fee?", "expect": [{"doc_id": "dish/late-fees", "section": "Waiving"}, {"doc_id": "dish/billing-faq", "section": "late fee be removed"}]}
+{"id": "r05", "brand": "boost", "question": "I was charged twice for the same bill, when do I get my money back?", "expect": [{"doc_id": "boost/refunds", "section": "Duplicate payments"}, {"doc_id": "boost/billing-faq", "section": "charged twice"}]}
+{"id": "r06", "brand": "dish", "question": "I paid my bill twice, what happens to the extra payment?", "expect": [{"doc_id": "dish/refunds", "section": "Duplicate payments"}, {"doc_id": "dish/billing-faq", "section": "paid twice"}]}
+{"id": "r07", "brand": "boost", "question": "Is there an early termination fee if I cancel?", "expect": [{"doc_id": "boost/early-termination"}, {"doc_id": "boost/account-faq", "section": "fee to cancel"}]}
+{"id": "r08", "brand": "dish", "question": "What does it cost to cancel before my agreement ends?", "expect": [{"doc_id": "dish/early-termination", "section": "Two-year agreement"}]}
+{"id": "r09", "brand": "boost", "question": "My discount ended and my bill went up, can you extend the promotion?", "expect": [{"doc_id": "boost/promotions"}]}
+{"id": "r10", "brand": "dish", "question": "Can my promotion be extended after it ends?", "expect": [{"doc_id": "dish/promotions", "section": "Extending"}]}
+{"id": "r11", "brand": "boost", "question": "Why did my bill go up this month?", "expect": [{"doc_id": "boost/billing-faq", "section": "bill go up"}]}
+{"id": "r12", "brand": "dish", "question": "Why is my bill higher this month?", "expect": [{"doc_id": "dish/billing-faq", "section": "bill go up"}]}
+{"id": "r13", "brand": "boost", "question": "How is the charge calculated when I upgrade my plan mid month?", "expect": [{"doc_id": "boost/plan-changes", "section": "Upgrading"}]}
+{"id": "r14", "brand": "dish", "question": "What is the proration charge after I upgraded my package?", "expect": [{"doc_id": "dish/plan-changes", "section": "Upgrading"}, {"doc_id": "dish/billing-faq", "section": "proration"}]}
+{"id": "r15", "brand": "boost", "question": "What is the regulatory and administrative fee on my bill?", "expect": [{"doc_id": "boost/billing-faq", "section": "Regulatory"}, {"doc_id": "boost/taxes-fees"}, {"doc_id": "boost/plans", "section": "Monthly fees"}]}
+{"id": "r16", "brand": "dish", "question": "What is the receiver rental charge?", "expect": [{"doc_id": "dish/billing-faq", "section": "receiver rental"}, {"doc_id": "dish/plans", "section": "Equipment"}, {"doc_id": "dish/taxes-fees"}]}
+{"id": "r17", "brand": "boost", "question": "I got charged for an international day pass but I was in airplane mode", "expect": [{"doc_id": "boost/billing-disputes", "section": "International usage"}, {"doc_id": "boost/international"}]}
+{"id": "r18", "brand": "boost", "question": "How much does it cost to use my phone in Europe?", "expect": [{"doc_id": "boost/international", "section": "day pass"}]}
+{"id": "r19", "brand": "boost", "question": "How do I activate my new phone?", "expect": [{"doc_id": "boost/activation"}]}
+{"id": "r20", "brand": "dish", "question": "My TV says searching for satellite signal", "expect": [{"doc_id": "dish/troubleshooting"}]}
+{"id": "r21", "brand": "boost", "question": "My calls keep dropping, what should I try?", "expect": [{"doc_id": "boost/troubleshooting"}]}
+{"id": "r22", "brand": "dish", "question": "How do I schedule an installation appointment?", "expect": [{"doc_id": "dish/installation"}]}
+{"id": "r23", "brand": "boost", "question": "Can I return my phone if I don't like it?", "expect": [{"doc_id": "boost/device-returns"}, {"doc_id": "boost/refunds", "section": "Device refunds"}]}
+{"id": "r24", "brand": "dish", "question": "What happens if I don't return the receiver after cancelling?", "expect": [{"doc_id": "dish/equipment-returns"}, {"doc_id": "dish/early-termination", "section": "Equipment return"}]}
+{"id": "r25", "brand": "boost", "question": "Do I get a credit for the network outage last week?", "expect": [{"doc_id": "boost/outage-credits"}, {"doc_id": "boost/billing-faq", "section": "network is down"}]}
+{"id": "r26", "brand": "dish", "question": "Will I get a credit because my satellite service was down?", "expect": [{"doc_id": "dish/outage-credits"}]}
+{"id": "r27", "brand": "boost", "question": "How do I get a PIN to transfer my number to another carrier?", "expect": [{"doc_id": "boost/number-porting"}]}
+{"id": "r28", "brand": "dish", "question": "I'm moving to a new house, can I take my service with me?", "expect": [{"doc_id": "dish/moving"}, {"doc_id": "dish/early-termination", "section": "Moving"}]}
+{"id": "r29", "brand": "dish", "question": "Can I pause my TV service while I'm away for the winter?", "expect": [{"doc_id": "dish/vacation-hold"}, {"doc_id": "dish/account-faq", "section": "pause"}]}
+{"id": "r30", "brand": "dish", "question": "Can I get a refund for a pay-per-view event I bought by mistake?", "expect": [{"doc_id": "dish/pay-per-view", "section": "Refunds"}, {"doc_id": "dish/refunds", "section": "Pay-per-view"}]}
+{"id": "r31", "brand": "boost", "question": "What plans do you have and how much hotspot do they include?", "expect": [{"doc_id": "boost/plans", "section": "Plan comparison"}]}
+{"id": "r32", "brand": "dish", "question": "Which package has regional sports?", "expect": [{"doc_id": "dish/plans", "section": "Package comparison"}]}
+{"id": "r33", "brand": "boost", "question": "My AutoPay payment failed, what happens?", "expect": [{"doc_id": "boost/autopay", "section": "Failed"}]}
+{"id": "r34", "brand": "dish", "question": "Is there a discount for using AutoPay?", "expect": [{"doc_id": "dish/autopay", "section": "No AutoPay discount"}]}
+{"id": "r35", "brand": "boost", "question": "Can you tell me the full card number on file?", "expect": [{"doc_id": "boost/account-security"}]}
+{"id": "r36", "brand": "boost", "question": "Can I split my overdue balance into two payments?", "expect": [{"doc_id": "boost/billing-faq", "section": "payment arrangement"}]}
+{"id": "n01", "brand": "boost", "question": "Do you offer a discount for military veterans?", "expect": []}
+{"id": "n02", "brand": "dish", "question": "Is there a veterans discount on TV packages?", "expect": []}
+{"id": "n03", "brand": "boost", "question": "Can I get a smartwatch line with its own number?", "expect": []}
+{"id": "n04", "brand": "dish", "question": "Do you sell home security cameras?", "expect": []}
+{"id": "f01", "brand": "boost", "question": "Is the summer double data promotion still available?", "expect": null}
+{"id": "f02", "brand": "dish", "question": "Do new customers still get free premium movie channels and a prepaid card?", "expect": null}
