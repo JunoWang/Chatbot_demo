@@ -50,8 +50,8 @@ def save_suggestion(conversation_id: str, trigger_seq: int | None, r: Any) -> No
         c.execute(
             """INSERT INTO suggestions (suggestion_id, conversation_id, trigger_seq, trace_id,
                    route, intent, answer, citations, sql_result, confidence, validation,
-                   degradation_level, status, steps, model_version, prompt_version)
-               VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                   degradation_level, status, steps, model_version, prompt_version, total_ms)
+               VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
                ON CONFLICT (suggestion_id) DO NOTHING""",
             (
                 d["suggestion_id"],
@@ -76,6 +76,7 @@ def save_suggestion(conversation_id: str, trigger_seq: int | None, r: Any) -> No
                 json.dumps(d.get("steps") or [], default=str),
                 d.get("model_version"),
                 d.get("prompt_version"),
+                d.get("total_ms"),
             ),
         )
 

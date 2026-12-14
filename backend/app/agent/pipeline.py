@@ -27,6 +27,8 @@ from app.agent.prompts import ANSWER_SYSTEM, ANSWER_VERSION, PLANNER_VERSION
 from app.agent.validate import ValidationResult, validate_answer
 from app.ingestion.chunker import count_tokens
 from app.llm import client as llm
+from app.observability import llm_records, tracing
+from app.observability.logging import get_logger
 from app.tools import retrieval, sql_tool
 
 CONTEXT_BUDGET_TOKENS = 5000
@@ -37,6 +39,7 @@ IDK = (
 )
 
 Emit = Callable[[str, dict], Awaitable[None]]
+log = get_logger("agent")
 
 
 async def _noop_emit(event: str, data: dict) -> None:
@@ -87,17 +90,50 @@ class TurnContext:
     rep_id: str = "rep"
 
 
+def _attr(v: Any) -> Any:
+    if isinstance(v, str | bool | int | float):
+        return v
+    return json.dumps(v, default=str)[:2000]
+
+
 class _Timer:
+    """Times a step, records it in `steps`, opens an OTel span, logs one JSON line,
+    and tags LLM call records made inside it with the step name."""
+
     def __init__(self, steps: list[Step], name: str, **detail: Any) -> None:
         self.step = Step(name, 0.0, detail=dict(detail))
         steps.append(self.step)
 
     def __enter__(self) -> Step:
+        self._cm = tracing.tracer().start_as_current_span(self.step.name)
+        self._span = self._cm.__enter__()
+        self._tok = llm_records.set_context(step=self.step.name)
         self.t0 = time.perf_counter()
         return self.step
 
     def __exit__(self, *exc: Any) -> None:
         self.step.latency_ms = round((time.perf_counter() - self.t0) * 1000, 1)
+        sp = self._span
+        sp.set_attribute("latency_ms", self.step.latency_ms)
+        for k, v in self.step.detail.items():
+            if v is not None:
+                sp.set_attribute(f"detail.{k}", _attr(v))
+        if self.step.model:
+            sp.set_attribute("llm.model", self.step.model)
+        if self.step.prompt_tokens is not None:
+            sp.set_attribute("llm.prompt_tokens", self.step.prompt_tokens)
+            sp.set_attribute("llm.completion_tokens", self.step.completion_tokens or 0)
+        ctx = llm_records.CALL_CTX.get() or {}
+        log.info(
+            "step",
+            step=self.step.name,
+            latency_ms=self.step.latency_ms,
+            conversation_id=ctx.get("conversation_id"),
+            suggestion_id=ctx.get("suggestion_id"),
+            model=self.step.model,
+        )
+        llm_records.CALL_CTX.reset(self._tok)
+        self._cm.__exit__(*exc)
 
 
 # ------------------------------------------------------------------ context
@@ -238,6 +274,15 @@ async def gather(
                 sql=r.sql,
                 error=r.error,
             )
+            if r.source.startswith("tool:") or r.source == "template":
+                await asyncio.to_thread(
+                    sql_tool._security_log,
+                    ctx.rep_id,
+                    ctx.customer_id,
+                    "sql.execute",
+                    {"tool": plan.sql_tool, "sql": r.sql, "rows": len(r.rows)},
+                    tracing.current_trace_id(),
+                )
             return r
 
     tasks = []
@@ -324,14 +369,55 @@ async def run_turn(
     use_llm: bool = True,
     trace_id: str | None = None,
 ) -> TurnResult:
+    """One suggestion = one trace: a root span with a child span per step."""
+    sid = f"sg_{uuid.uuid4().hex[:12]}"
+    with tracing.tracer().start_as_current_span("suggestion") as span:
+        tid = tracing.current_trace_id() or trace_id or uuid.uuid4().hex
+        span.set_attribute("suggestion_id", sid)
+        span.set_attribute("customer_id", ctx.customer_id)
+        span.set_attribute("brand", ctx.brand)
+        if ctx.conversation_id:
+            span.set_attribute("conversation_id", ctx.conversation_id)
+        tok = llm_records.set_context(
+            trace_id=tid,
+            suggestion_id=sid,
+            conversation_id=ctx.conversation_id,
+            prompt_version=f"{PLANNER_VERSION}+{ANSWER_VERSION}",
+        )
+        try:
+            res = await _run_turn(
+                ctx, question, emit=emit, use_llm=use_llm, trace_id=tid, suggestion_id=sid
+            )
+        finally:
+            llm_records.CALL_CTX.reset(tok)
+        span.set_attribute("route", res.plan.get("route", ""))
+        span.set_attribute("degradation_level", res.degradation_level)
+        span.set_attribute("total_ms", res.total_ms)
+    log.info(
+        "suggestion",
+        suggestion_id=sid,
+        trace_id=tid,
+        conversation_id=ctx.conversation_id,
+        route=res.plan.get("route"),
+        degradation_level=res.degradation_level,
+        latency_ms=res.total_ms,
+        validated=res.validation.get("ok"),
+    )
+    return res
+
+
+async def _run_turn(
+    ctx: TurnContext,
+    question: str,
+    *,
+    emit: Emit,
+    use_llm: bool,
+    trace_id: str,
+    suggestion_id: str,
+) -> TurnResult:
     t_start = time.perf_counter()
     steps: list[Step] = []
-    res = TurnResult(
-        suggestion_id=f"sg_{uuid.uuid4().hex[:12]}",
-        trace_id=trace_id or uuid.uuid4().hex,
-        plan={},
-        need_suggestion=False,
-    )
+    res = TurnResult(suggestion_id=suggestion_id, trace_id=trace_id, plan={}, need_suggestion=False)
 
     with _Timer(steps, "plan") as st:
         usage: dict = {}
@@ -398,6 +484,7 @@ async def run_turn(
             notes=notes,
         )
 
+    llm_records.set_context(retrieved=[[p.chunk_id, round(p.score, 4)] for p in passages])
     try:
         out = await generate(ctx, question, passages, sql, steps)
         with _Timer(steps, "validate"):

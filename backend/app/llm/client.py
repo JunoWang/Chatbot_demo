@@ -75,6 +75,33 @@ def _semaphore():
     return _SEM
 
 
+def _record(
+    role: str,
+    model: str | None,
+    messages: list,
+    resp: Any,
+    t_start: float,
+    retries: int,
+    error: str | None,
+) -> None:
+    from app.observability import llm_records
+
+    try:
+        out = resp.choices[0].message.content if resp is not None else None
+    except Exception:
+        out = None
+    llm_records.record(
+        role=role,
+        model=model,
+        messages=messages,
+        output=out,
+        usage=usage_of(resp) if resp is not None else None,
+        latency_ms=(asyncio.get_running_loop().time() - t_start) * 1000,
+        retries=retries,
+        error=error,
+    )
+
+
 class LLMUnavailable(RuntimeError):
     """Every model for the role failed or is circuit-open."""
 
@@ -129,6 +156,7 @@ async def complete(
     timeout = kwargs.pop("timeout", get_settings().llm_timeout_s)
     # Total time for all attempts (retry + backup): no call outlives its budget.
     budget = kwargs.pop("budget", timeout * 2)
+    t_start = asyncio.get_running_loop().time()
     t_end = asyncio.get_running_loop().time() + budget
     models = models_for(role)
     errors: list[str] = []
@@ -169,6 +197,7 @@ async def complete(
                         "errors": errors,
                     }
                 )
+                _record(role, model, messages, resp, t_start, retries, None)
                 return resp
             except resilience.InjectedFault as e:
                 br.record(False)
@@ -190,6 +219,7 @@ async def complete(
     LAST_CALL.set(
         {"role": role, "model": None, "backup": False, "retries": retries, "errors": errors}
     )
+    _record(role, None, messages, None, t_start, retries, "; ".join(errors) or "unavailable")
     raise LLMUnavailable("; ".join(errors) or f"no model configured for {role}")
 
 

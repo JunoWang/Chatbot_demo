@@ -25,6 +25,7 @@ import psycopg
 
 from app.db.conn import app_conn, customer_session
 from app.llm import client as llm
+from app.observability import tracing
 from app.tools.sql_validator import MAX_ROWS, SQLValidationError, validate
 
 PROMPT_VERSION = "sql-v1"
@@ -343,11 +344,13 @@ async def text_to_sql(
     for attempt_no in range(max_retries + 1):
         t0 = time.perf_counter()
         try:
-            resp = await llm.complete(
-                "sql",
-                _messages(question, examples, history),
-                response_format={"type": "json_object"},
-            )
+            with tracing.tracer().start_as_current_span("sql.generate") as sp:
+                sp.set_attribute("attempt", attempt_no)
+                resp = await llm.complete(
+                    "sql",
+                    _messages(question, examples, history),
+                    response_format={"type": "json_object"},
+                )
             raw_sql, explanation = _parse(resp.choices[0].message.content)
         except Exception as e:
             history.append(
@@ -355,9 +358,13 @@ async def text_to_sql(
             )
             break
         try:
-            v = validate(raw_sql, customer_id)
-            explain_cost_ok(customer_id, v.sql)
-            cols, rows = _run(customer_id, v.sql)
+            with tracing.tracer().start_as_current_span("sql.execute") as sp:
+                sp.set_attribute("attempt", attempt_no)
+                v = validate(raw_sql, customer_id)
+                sp.set_attribute("sql", v.sql)
+                explain_cost_ok(customer_id, v.sql)
+                cols, rows = _run(customer_id, v.sql)
+                sp.set_attribute("rows", len(rows))
         except SQLValidationError as e:
             history.append(
                 Attempt(raw_sql, str(e), "validation", (time.perf_counter() - t0) * 1000)

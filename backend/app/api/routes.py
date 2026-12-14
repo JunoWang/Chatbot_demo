@@ -245,3 +245,24 @@ async def breakers(rep: str = Rep) -> dict:
     from app.llm import resilience
 
     return resilience.breaker_states()
+
+
+# ---------------------------------------------------------------- observability
+@router.get("/suggestions/{suggestion_id}/trace")
+async def suggestion_trace(suggestion_id: str, rep: str = Rep) -> dict:
+    from app.observability import llm_records, metrics, tracing
+
+    await service.drain()
+    await llm_records.drain()
+    await asyncio.to_thread(tracing.flush)
+    t = await asyncio.to_thread(metrics.trace, suggestion_id)
+    if not t:
+        raise HTTPException(404, "unknown suggestion")
+    return t
+
+
+@router.get("/metrics")
+async def get_metrics(window_minutes: int = 60, rep: str = Rep) -> dict:
+    from app.observability import metrics
+
+    return await asyncio.to_thread(metrics.metrics, window_minutes)

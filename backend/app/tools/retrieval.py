@@ -114,13 +114,17 @@ async def embed_query(text: str) -> list[float]:
     br = resilience.breaker("embedding")
     if not br.allow():
         raise RuntimeError("embedding circuit open")
+    from app.observability import tracing
+
     try:
-        vec = (
-            await asyncio.wait_for(
-                llm.embed([text], task="RETRIEVAL_QUERY"),
-                timeout=get_settings().timeout_embedding_s,
-            )
-        )[0]
+        with tracing.tracer().start_as_current_span("embed") as sp:
+            sp.set_attribute("model", get_settings().model_embedding)
+            vec = (
+                await asyncio.wait_for(
+                    llm.embed([text], task="RETRIEVAL_QUERY"),
+                    timeout=get_settings().timeout_embedding_s,
+                )
+            )[0]
         br.record(True)
     except Exception:
         br.record(False)
