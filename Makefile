@@ -1,4 +1,5 @@
-.PHONY: install up down api test test-unit lint fmt seed deploy
+.PHONY: install db migrate up down api test test-unit lint fmt seed deploy
+export PYTHONPATH := $(CURDIR)/backend
 
 COMPOSE = docker compose -f infra/docker-compose.yml
 API_PORT ?= 8080
@@ -6,13 +7,16 @@ API_PORT ?= 8080
 install:
 	uv sync
 
-up: install
-	$(COMPOSE) up -d --wait
-	@echo "Postgres ready on localhost:5433"
+db: install
+	@if docker info >/dev/null 2>&1; then $(COMPOSE) up -d --wait && echo "Postgres (docker) on localhost:5433"; \
+	else uv run python infra/localdb.py && echo "Postgres (pgserver, no docker) in .pgdata/"; fi
+
+up: db
 	uv run uvicorn app.main:app --app-dir backend --port $(API_PORT) --reload
 
 down:
-	$(COMPOSE) down
+	-$(COMPOSE) down 2>/dev/null
+	-uv run python infra/localdb.py --stop
 
 test:
 	uv run pytest -q
@@ -28,8 +32,12 @@ fmt:
 	uv run ruff check --fix .
 	uv run ruff format .
 
-seed:
-	@echo "seed: filled in by component 1"
+migrate:
+	uv run alembic -c backend/app/db/alembic.ini -n billing upgrade head
+	uv run alembic -c backend/app/db/alembic.ini -n app upgrade head
+
+seed: migrate
+	uv run python -m app.db.seed
 
 deploy:
 	infra/deploy.sh

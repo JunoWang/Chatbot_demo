@@ -16,6 +16,18 @@ class Settings(BaseSettings):
     database_url: str = "postgresql://postgres:postgres@localhost:5433/postgres"
     billing_database_url: str = "postgresql://postgres:postgres@localhost:5433/billing"
     app_database_url: str = "postgresql://postgres:postgres@localhost:5433/app"
+    # Read-only agent login for billing views. Empty -> derived from billing_database_url.
+    agent_ro_database_url: str = ""
+
+    @property
+    def agent_ro_url(self) -> str:
+        if self.agent_ro_database_url:
+            return self.agent_ro_database_url
+        from urllib.parse import urlsplit, urlunsplit
+
+        u = urlsplit(self.billing_database_url)
+        host = u.netloc.rsplit("@", 1)[-1]
+        return urlunsplit(u._replace(netloc=f"agent_ro:agent_ro@{host}"))
 
     model_planner: str = "gemini/gemini-2.5-flash-lite"
     model_answer: str = "gemini/gemini-2.5-flash"
