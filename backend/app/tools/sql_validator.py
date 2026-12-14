@@ -2,9 +2,10 @@
 customer-scoped views). Rules:
 
 1. Exactly one statement, and it is a SELECT (CTEs and UNION of SELECTs allowed).
-2. Only whitelisted v_* views (plus the query's own CTE names) may be referenced.
+2. Only whitelisted v_* views (plus CTE names, resolved by SQL scope) may be referenced.
 3. Dangerous functions are blocked (sleep, file/large-object access, settings, dblink...).
-4. No literal customer id other than the session's customer.
+4. No literal customer id other than the session's customer (any case, dollar-quoted,
+   or built by concatenating literals). Best effort: the database scope is the guarantee.
 5. LIMIT is added when missing and capped at MAX_ROWS.
 The cost check (EXPLAIN) runs at execution time; see sql_tool.explain_cost_ok.
 """
@@ -56,8 +57,20 @@ BLOCKED_FUNCTIONS = {
     "session_user",
     "inet_server_addr",
     "pg_backend_pid",
+    # sequences are writes, even inside a SELECT
+    "nextval",
+    "setval",
+    "currval",
+    "lastval",
+    # server introspection
+    "current_database",
+    "current_schema",
+    "current_schemas",
+    "inet_client_addr",
+    "inet_client_port",
+    "inet_server_port",
 }
-_CUSTOMER_ID = re.compile(r"^C\d{3,6}$")
+_CUSTOMER_ID = re.compile(r"^C\d{3,6}$", re.IGNORECASE)
 
 
 class SQLValidationError(Exception):
@@ -79,6 +92,50 @@ def _func_name(node: exp.Expression) -> str:
     if isinstance(node, exp.Anonymous):
         return str(node.this).lower()
     return (node.sql_name() or "").lower()
+
+
+def _cte_name(cte: exp.Expression) -> str:
+    return cte.alias_or_name.lower()
+
+
+def _visible_ctes(table: exp.Table) -> set[str]:
+    """CTE names a table reference can resolve to, following SQL scoping: a CTE is visible
+    in its WITH's main query and in CTEs defined after it, but not inside its own body
+    (unless WITH RECURSIVE). So `WITH payments AS (SELECT * FROM payments)` reads the
+    real payments table and is checked against the whitelist."""
+    path, node = [], table
+    while node is not None:
+        path.append(node)
+        node = node.parent
+    on_path = {id(n) for n in path}
+    visible: set[str] = set()
+    for anc in path:
+        w = anc.args.get("with_") or anc.args.get("with")
+        if not isinstance(w, exp.With):
+            continue
+        ctes = list(w.expressions)
+        inside = [i for i, c in enumerate(ctes) if id(c) in on_path]
+        if inside:
+            i = inside[0]
+            visible |= {_cte_name(c) for c in ctes[:i]}
+            if w.args.get("recursive"):
+                visible.add(_cte_name(ctes[i]))
+        else:
+            visible |= {_cte_name(c) for c in ctes}
+    return visible
+
+
+def _string_constants(tree: exp.Expression):
+    """Every string constant, including dollar-quoted strings and 'a' || 'b' folds."""
+    for node in tree.walk():
+        if isinstance(node, exp.Literal) and node.is_string:
+            yield node.this
+        elif isinstance(node, exp.RawString):
+            yield node.name
+        elif isinstance(node, exp.DPipe):
+            parts = list(node.flatten()) if hasattr(node, "flatten") else [node.left, node.right]
+            if all(isinstance(p, exp.Literal) and p.is_string for p in parts):
+                yield "".join(p.this for p in parts)
 
 
 def validate(sql: str, customer_id: str | None = None) -> Validated:
@@ -111,13 +168,12 @@ def validate(sql: str, customer_id: str | None = None) -> Validated:
         if tree.find(bad) is not None:
             raise SQLValidationError("select_only", f"contains {bad.__name__}")
 
-    cte_names = {c.alias_or_name.lower() for c in tree.find_all(exp.CTE)}
     views: set[str] = set()
     for t in tree.find_all(exp.Table):
         name = t.name.lower()
         if t.args.get("db") or t.args.get("catalog"):
             raise SQLValidationError("whitelist", f"schema-qualified table {t.sql()}")
-        if name in cte_names:
+        if name in _visible_ctes(t):
             continue
         if name not in ALLOWED_VIEWS:
             raise SQLValidationError("whitelist", f"table {name} is not an allowed view")
@@ -130,9 +186,10 @@ def validate(sql: str, customer_id: str | None = None) -> Validated:
         if name in BLOCKED_FUNCTIONS or name.startswith(("pg_", "lo_", "dblink")):
             raise SQLValidationError("dangerous_function", name)
 
-    for lit in tree.find_all(exp.Literal):
-        if lit.is_string and _CUSTOMER_ID.match(lit.this) and lit.this != customer_id:
-            raise SQLValidationError("other_customer", f"literal customer id {lit.this}")
+    own = (customer_id or "").upper()
+    for text in _string_constants(tree):
+        if _CUSTOMER_ID.match(text) and text.upper() != own:
+            raise SQLValidationError("other_customer", f"literal customer id {text}")
 
     limit_added = False
     limit = tree.args.get("limit")
@@ -140,10 +197,11 @@ def validate(sql: str, customer_id: str | None = None) -> Validated:
         tree = tree.limit(MAX_ROWS)
         limit_added = True
     else:
-        try:
-            n = int(limit.expression.name)
-        except (AttributeError, ValueError, TypeError):
-            raise SQLValidationError("limit", "LIMIT must be a number") from None
+        value = limit.args.get("expression")
+        # Only a plain integer: `LIMIT 100 + 100000` would otherwise read as 100.
+        if not (isinstance(value, exp.Literal) and not value.is_string and value.this.isdigit()):
+            raise SQLValidationError("limit", "LIMIT must be a plain number")
+        n = int(value.this)
         if n > MAX_ROWS:
             tree = tree.limit(MAX_ROWS)
     return Validated(tree.sql(dialect="postgres"), views, limit_added)
