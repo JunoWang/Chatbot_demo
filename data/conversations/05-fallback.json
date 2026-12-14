@@ -1,7 +1,7 @@
 {
   "id": "05-fallback",
   "title": "Resilience: prorated upgrade during an outage",
-  "scenario": "Turn on fault injection in the debug drawer first",
+  "scenario": "Turn on \"Primary model down\" under Fault injection (sidebar header) first",
   "customer_id": "C004",
   "turns": [
     {"speaker": "rep", "text": "Thanks for calling DISH, this is Avery."},
