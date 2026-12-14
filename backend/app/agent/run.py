@@ -64,6 +64,11 @@ def main() -> None:
     ap.add_argument("--no-llm", action="store_true", help="heuristic planner, sources only")
     ap.add_argument("--save", action="store_true", help="write the suggestion to the app DB")
     ap.add_argument("question")
+    import sys
+
+    from app.observability import logging as obs_logging
+
+    obs_logging.configure(stream=sys.stderr)  # keep stdout clean for --json and piping
     asyncio.run(_main(ap.parse_args()))
 
 

@@ -329,3 +329,380 @@ async def test_adk_graph_skips_small_talk():
         root=build_root_agent(FakeAdkLlm(responder=fail), FakeAdkLlm(responder=fail)),
     )
     assert state["result"] == {"need_suggestion": False}
+
+
+# ------------------------------------------------------------------ number formats
+@pytest.mark.parametrize(
+    "text,amounts,percents,dates",
+    [
+        ("$1,234.50", {"1234.50"}, set(), set()),
+        ("USD 5.00 and 7 dollars", {"5.00", "7.00"}, set(), set()),
+        ("a ten dollar fee", {"10.00"}, set(), set()),  # adjective form is still a claim
+        ("ten dollars", {"10.00"}, set(), set()),
+        ("twenty-five percent off", set(), {"25"}, set()),
+        ("15 percent", set(), {"15"}, set()),
+        ("1 December 2026", set(), set(), {(2026, 12, 1)}),
+        ("the 1st of December", set(), set(), {(None, 12, 1)}),
+        ("Nov. 30", set(), set(), {(None, 11, 30)}),
+        ("a fee of 5 may be waived within 10 days", set(), set(), set()),
+    ],
+)
+def test_extract_number_formats(text, amounts, percents, dates):
+    f = extract(text)
+    assert {str(a) for a in f.amounts} == amounts
+    assert {str(p) for p in f.percents} == percents
+    assert f.dates == dates
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "The late fee is ten dollars [D1].",
+        "The late fee is USD 10.00 [D1].",
+        "You get 20 percent off [D1].",
+        "The fee was added on the 3rd of December [D1].",
+    ],
+)
+def test_validator_catches_unsupported_numbers_in_any_format(answer):
+    v = validate_answer(answer, ["D1"], [_p(1)], [], "boost")
+    assert not v.ok, answer
+
+
+def test_validator_accepts_the_same_number_written_differently():
+    p = _p(1, text="A $5.00 late payment fee is added on 2026-12-01.")
+    for answer in [
+        "The fee is $5 [D1].",
+        "The fee is 5 dollars [D1].",
+        "It was added on December 1, 2026 [D1].",
+        "It was added Dec 1 [D1].",
+    ]:
+        assert validate_answer(answer, ["D1"], [p], [], "boost").ok, answer
+
+
+def test_validator_number_must_be_in_a_cited_passage_not_just_any():
+    late = _p(1)  # $5.00
+    other = _p(2, text="Unreturned equipment is charged at $150.00 per receiver.")
+    v = validate_answer("You will be charged $150.00 [D1].", ["D1"], [late, other], [], "boost")
+    assert not v.ok  # $150.00 exists only in D2, which is not cited
+    assert validate_answer(
+        "You will be charged $150.00 [D2].", ["D2"], [late, other], [], "boost"
+    ).ok
+
+
+@pytest.mark.parametrize(
+    "answer,citations,why",
+    [
+        ("See policy [D9].", ["D9"], "not in this request's retrieval"),
+        ("Your bill [S1].", ["S1"], "no SQL result"),
+        ("Your bill [S2].", ["S2"], "no SQL result"),
+        ("The fee is $5.00.", [], "cites nothing"),
+    ],
+)
+def test_validator_citation_rules(answer, citations, why):
+    v = validate_answer(answer, citations, [_p(1)], [], "boost")
+    assert not v.ok and any(why in e for e in v.errors), v.errors
+
+
+def test_validator_accepts_plain_advice_without_numbers_or_citations():
+    assert validate_answer(
+        "Apologize and offer to review the bill together.", [], [], [], "boost"
+    ).ok
+
+
+def test_validator_sql_values_cover_amounts_and_dates():
+    from datetime import date as d
+
+    vals = [d(2026, 12, 1), 51.99, "INV-C001-202612", -15.0]
+    ok = "Your December 1 bill was $51.99 after the $15.00 discount ended [S1]."
+    assert validate_answer(ok, ["S1"], [], vals, "boost").ok
+    bad = "Your December 1 bill was $52.99 [S1]."
+    assert not validate_answer(bad, ["S1"], [], vals, "boost").ok
+
+
+# ------------------------------------------------------------------ planner rules
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Hi, why did my bill go up?",
+        "No, I was charged twice for November",
+        "Yes, can you waive the late fee?",
+        "Thanks, and how much is the early termination fee?",
+        "Okay so why is my bill higher this month?",
+        "Hmm, what is this proration charge?",
+    ],
+)
+def test_questions_that_start_with_a_greeting_are_not_small_talk(text):
+    assert not planner.is_small_talk(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Hi there",
+        "Thanks so much!",
+        "ok",
+        "Okay, thanks, bye",
+        "Hold on",
+        "Good morning",
+        "Yeah",
+        "Hmm",
+        "One second",
+    ],
+)
+def test_small_talk(text):
+    assert planner.is_small_talk(text)
+
+
+@pytest.mark.parametrize(
+    "obj,route,tool",
+    [
+        ({"route": "weird"}, "docs", None),  # unsure -> docs
+        ({}, "docs", None),
+        ({"route": "sql"}, "sql", "text_to_sql"),
+        ({"route": "both", "sql_tool": "drop_tables"}, "both", "text_to_sql"),  # unknown tool
+        ({"route": "docs", "sql_tool": "last_invoices"}, "docs", None),
+        ({"route": "none", "need_suggestion": True}, "none", None),
+    ],
+)
+def test_planner_coercion_defaults(obj, route, tool):
+    p = planner._coerce(obj, "question")
+    assert p.route == route and p.sql_tool == tool
+    assert p.risk in ("low", "medium", "high") and p.query_rewrite
+
+
+def test_heuristic_defaults_to_docs_when_unsure():
+    p = planner.heuristic_plan("Tell me about the thing with my account settings maybe")
+    assert p.need_suggestion and p.route in ("docs", "both")
+
+
+async def test_planner_bad_json_falls_back(monkeypatch):
+    monkeypatch.setattr(llm, "has_credentials", lambda m: True)
+
+    async def garbage(*a, **k):
+        from types import SimpleNamespace
+
+        return SimpleNamespace(
+            choices=[SimpleNamespace(message=SimpleNamespace(content="not json at all"))],
+            model="m",
+            usage=None,
+        )
+
+    monkeypatch.setattr(llm, "complete", garbage)
+    p = await planner.plan("What is the receiver rental charge?")
+    assert p.source == "heuristic" and p.need_suggestion
+
+
+# ------------------------------------------------------------------ context assembly
+def _big_ctx(n_turns=30, turn_words=10, summary=""):
+    history = [
+        {"speaker": "customer" if i % 2 else "rep", "text": f"turn {i} " + "word " * turn_words}
+        for i in range(n_turns)
+    ]
+    ov = {
+        "first_name": "Jordan",
+        "last_name": "Reyes",
+        "plan_name": "Unlimited",
+        "plan_price": 50.0,
+        "balance_due": 0.0,
+        "open_tickets": 0,
+    }
+    return pipeline.TurnContext("C001", "boost", ov, history, rolling_summary=summary)
+
+
+def test_context_order_system_first_then_overview_summary_turns_material():
+    ctx = _big_ctx(summary="Customer asked about a late fee earlier.")
+    msgs = pipeline.build_messages(ctx, "Why did my bill go up?", [_p(1)], None)
+    assert msgs[0]["role"] == "system" and "Use ONLY the material" in msgs[0]["content"]
+    u = msgs[1]["content"]
+    order = [
+        u.index(x)
+        for x in (
+            "Customer overview",
+            "Earlier in the call (summary)",
+            "Recent turns",
+            "Latest customer turn",
+            "Material",
+        )
+    ]
+    assert order == sorted(order)
+    assert "boost" in msgs[0]["content"]  # brand rule filled in
+
+
+def test_context_keeps_only_last_10_turns():
+    u = pipeline.build_messages(_big_ctx(30), "q", [], None)[1]["content"]
+    assert "turn 29 " in u and "turn 20 " in u and "turn 19 " not in u
+
+
+def test_context_stays_within_token_budget():
+    from app.ingestion.chunker import count_tokens
+
+    ctx = _big_ctx(10, turn_words=900)  # ~9,000 tokens of history
+    u = pipeline.build_messages(ctx, "What is the late fee?", [_p(1)], None)[1]["content"]
+    assert count_tokens(u) <= pipeline.CONTEXT_BUDGET_TOKENS
+    assert "Latest customer turn: What is the late fee?" in u and "$5.00" in u  # never dropped
+
+
+def test_regeneration_feedback_is_appended():
+    msgs = pipeline.build_messages(_big_ctx(2), "q", [_p(1)], None, feedback="amount $9 not found")
+    assert len(msgs) == 3 and "amount $9 not found" in msgs[2]["content"]
+
+
+# ------------------------------------------------------------------ steps, versions, storage
+@db
+async def test_steps_record_latency_tokens_and_versions(monkeypatch):
+    q = "How much is the late fee?"
+
+    def answer(msgs, n):
+        d = _material_block(msgs, "$5.00 late payment fee")
+        return {
+            "answer": f"A $5.00 late payment fee is added to the next bill [{d}].",
+            "citations": [d],
+            "confidence": "high",
+        }
+
+    scripted_llm(
+        monkeypatch,
+        {
+            "need_suggestion": True,
+            "route": "docs",
+            "query_rewrite": "late fee amount",
+            "intent": "policy_question",
+        },
+        answer,
+    )
+    r = await pipeline.run_turn(_ctx("C005", q), q)
+    assert r.answer and r.degradation_level == 0
+    for s in r.steps:
+        assert s["latency_ms"] >= 0
+    gen = next(s for s in r.steps if s["name"] == "generate")
+    assert gen["prompt_tokens"] and gen["completion_tokens"] and gen["model"]
+    assert r.model_version == gen["model"]
+    from app.agent.prompts import ANSWER_VERSION, PLANNER_VERSION
+
+    assert r.prompt_version == f"{PLANNER_VERSION}+{ANSWER_VERSION}"
+
+    from app.db import store
+
+    cid = f"cv_steps_{r.suggestion_id}"
+    store.create_conversation(cid, "C005", "boost", "rep1")
+    store.save_suggestion(cid, 1, r)
+    row = store.get_suggestion(r.suggestion_id)
+    assert row["model_version"] == r.model_version and row["prompt_version"] == r.prompt_version
+    assert [s["name"] for s in row["steps"]] == [s["name"] for s in r.steps]
+
+
+@db
+async def test_one_generation_call_per_attempt_and_at_most_two(monkeypatch):
+    q = "How much is the late fee?"
+    calls = scripted_llm(
+        monkeypatch,
+        {
+            "need_suggestion": True,
+            "route": "docs",
+            "query_rewrite": "late fee",
+            "intent": "policy_question",
+        },
+        lambda m, n: {"answer": "It is $999.00 [D1].", "citations": ["D1"]},
+    )
+    r = await pipeline.run_turn(_ctx("C005", q), q)
+    assert calls["answer"] == 2 and r.degradation_level == 2 and r.answer is None
+    assert r.citations  # sources still shown
+
+
+# ------------------------------------------------------------------ post-call summary
+CONVO = [
+    {"speaker": "customer", "text": "Why did my bill go up?"},
+    {"speaker": "rep", "text": "Your loyalty discount ended."},
+]
+
+
+async def test_summary_shape_and_reason_code(monkeypatch):
+    from app.agent import summary
+
+    monkeypatch.setattr(llm, "has_credentials", lambda m: True)
+
+    async def fake(role, msgs, **k):
+        assert "Why did my bill go up?" in msgs[1]["content"]  # the full conversation
+        return completion(
+            {
+                "summary": "Bill rose after a discount ended.",
+                "reason_code": "made_up_code",
+                "follow_ups": ["Offer retention", 3],
+            }
+        )
+
+    monkeypatch.setattr(llm, "complete", fake)
+    s = await summary.summarize(CONVO, [{"answer": "The LOYAL15 discount ended [S1]."}])
+    assert s["summary"] and s["reason_code"] == "other"  # unknown code normalized
+    assert s["follow_ups"] == ["Offer retention", "3"]
+
+
+@pytest.mark.parametrize("content", ["not json", '{"summary": ""}', '{"reason_code": "payment"}'])
+async def test_summary_falls_back_on_bad_output(monkeypatch, content):
+    from types import SimpleNamespace
+
+    from app.agent import summary
+
+    monkeypatch.setattr(llm, "has_credentials", lambda m: True)
+
+    async def fake(*a, **k):
+        return SimpleNamespace(
+            choices=[SimpleNamespace(message=SimpleNamespace(content=content))],
+            model="m",
+            usage=None,
+        )
+
+    monkeypatch.setattr(llm, "complete", fake)
+    s = await summary.summarize(CONVO, [])
+    assert s["generated_by"] == "fallback" and "Why did my bill go up?" in s["summary"]
+    assert s["reason_code"] in summary.REASONS
+
+
+# ------------------------------------------------------------------ CLI
+@db
+@pytest.mark.parametrize(
+    "cid,question,expect",
+    [
+        ("C001", "Why did my bill go up?", "compare_last_two_invoices"),
+        ("C006", "Is there an early termination fee if I cancel?", "dish/early-termination"),
+        ("C002", "Can you waive the late fee?", "dish/late-fees"),
+        ("C003", "Hi there", "no suggestion"),
+    ],
+)
+def test_cli_runs_the_demo_scenarios(cid, question, expect):
+    import os
+    import subprocess
+
+    from .conftest import REPO
+
+    env = {**os.environ, "PYTHONPATH": str(REPO / "backend")}
+    out = subprocess.run(
+        [
+            "uv",
+            "run",
+            "python",
+            "-m",
+            "app.agent.run",
+            "--customer",
+            cid,
+            "--no-llm",
+            "--json",
+            question,
+        ],
+        cwd=REPO,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert out.returncode == 0, out.stderr[-500:]
+    body = out.stdout[out.stdout.index("{") :]
+    r = json.loads(body)
+    text = json.dumps(r)
+    if expect == "no suggestion":
+        assert r["need_suggestion"] is False
+    else:
+        assert expect in text
+        assert all(p["brand"] == r.get("brand", p["brand"]) for p in r["passages"])
+        if cid in ("C002", "C006"):
+            assert all(p["doc_id"].startswith("dish/") for p in r["passages"])

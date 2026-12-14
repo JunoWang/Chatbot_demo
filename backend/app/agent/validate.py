@@ -36,12 +36,65 @@ MONTHS = {
 MON_ABBR = {k[:3]: v for k, v in MONTHS.items()}
 
 AMOUNT = re.compile(r"(?<![\w.])-?\$\s?-?\d[\d,]*(?:\.\d{1,2})?")
+# Amounts written without "$": "5.00 dollars", "USD 5.00", "5 USD".
+AMOUNT_WORD = re.compile(
+    r"\b(\d[\d,]*(?:\.\d{1,2})?)\s*(?:dollars?|usd|bucks)\b|\busd\s*(\d[\d,]*(?:\.\d{1,2})?)",
+    re.I,
+)
 PERCENT = re.compile(r"\b\d+(?:\.\d+)?\s?%")
+PERCENT_WORD = re.compile(r"\b(\d+(?:\.\d+)?)\s*(?:percent|per cent|pct)\b", re.I)
+# Spelled-out numbers before "dollars"/"percent" ("ten dollars", "twenty-five percent").
+_UNITS = {
+    w: i
+    for i, w in enumerate(
+        [
+            "zero",
+            "one",
+            "two",
+            "three",
+            "four",
+            "five",
+            "six",
+            "seven",
+            "eight",
+            "nine",
+            "ten",
+            "eleven",
+            "twelve",
+            "thirteen",
+            "fourteen",
+            "fifteen",
+            "sixteen",
+            "seventeen",
+            "eighteen",
+            "nineteen",
+        ]
+    )
+}
+_TENS = {
+    w: 10 * i
+    for i, w in enumerate(
+        ["twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"], start=2
+    )
+}
+_NUM_WORD = r"(?:{})(?:[\s-](?:{}))?|(?:{})".format(
+    "|".join(_TENS),
+    "|".join(k for k in _UNITS if k != "zero"),
+    "|".join(_UNITS),
+)
+WORD_AMOUNT = re.compile(rf"\b({_NUM_WORD})\s+(dollars?|percent|per cent)\b", re.I)
 ISO_DATE = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
 LONG_DATE = re.compile(
     r"\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|"
     r"sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{1,2})(?:st|nd|rd|th)?"
     r"(?:,?\s+(\d{4}))?\b",
+    re.I,
+)
+# "1 December 2026", "the 1st of December"
+DAY_MONTH = re.compile(
+    r"\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|"
+    r"may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
+    r"\.?(?:,?\s+(\d{4}))?\b",
     re.I,
 )
 SLASH_DATE = re.compile(r"\b(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?\b")
@@ -64,6 +117,11 @@ def _dec(s: str) -> Decimal | None:
         return None
 
 
+def _word_number(w: str) -> int:
+    parts = re.split(r"[\s-]+", w.lower())
+    return sum(_TENS.get(p, 0) + _UNITS.get(p, 0) for p in parts)
+
+
 def extract(text: str, *, bare_numbers: bool = False) -> Facts:
     f = Facts()
     for m in AMOUNT.finditer(text):
@@ -73,13 +131,32 @@ def extract(text: str, *, bare_numbers: bool = False) -> Facts:
         for m in re.finditer(r"(?<![\w$])-?\d+(?:\.\d+)?(?![\w])", text):
             if (d := _dec(m.group(0))) is not None:
                 f.amounts.add(abs(d))
+    for m in AMOUNT_WORD.finditer(text):
+        if (d := _dec(m.group(1) or m.group(2))) is not None:
+            f.amounts.add(abs(d))
     for m in PERCENT.finditer(text):
         f.percents.add(Decimal(m.group(0).rstrip("% ").strip()))
+    for m in PERCENT_WORD.finditer(text):
+        f.percents.add(Decimal(m.group(1)))
+    for m in WORD_AMOUNT.finditer(text):
+        n = _word_number(m.group(1))
+        if m.group(2).lower().startswith("dollar"):
+            f.amounts.add(Decimal(n).quantize(Decimal("0.01")))
+        else:
+            f.percents.add(Decimal(n))
     for y, mo, d in ISO_DATE.findall(text):
         f.dates.add((int(y), int(mo), int(d)))
     for mon, d, y in LONG_DATE.findall(text):
         mo = MONTHS.get(mon.lower()) or MON_ABBR.get(mon.lower()[:3])
         f.dates.add((int(y) if y else None, mo, int(d)))
+    for m in DAY_MONTH.finditer(text):
+        d, mon, y = m.groups()
+        # "5 may be waived" is not a date: bare "may" needs a year or "of"
+        if mon.lower() == "may" and not y and " of " not in m.group(0).lower():
+            continue
+        mo = MONTHS.get(mon.lower()) or MON_ABBR.get(mon.lower()[:3])
+        if 1 <= int(d) <= 31:
+            f.dates.add((int(y) if y else None, mo, int(d)))
     for mo, d, y in SLASH_DATE.findall(text):
         if 1 <= int(mo) <= 12 and 1 <= int(d) <= 31:
             yy = int(y) + (2000 if len(y) == 2 else 0) if y else None
