@@ -6,6 +6,7 @@ default route when unsure is "docs".
 
 from __future__ import annotations
 
+import asyncio
 import json
 import re
 from dataclasses import asdict, dataclass
@@ -209,8 +210,12 @@ async def plan(
         {"role": "user", "content": f"Recent turns:\n{ctx}\n\nLatest customer turn: {text}"},
     ]
     try:
-        resp = await llm.complete(
-            "planner", msgs, response_format={"type": "json_object"}, timeout=8
+        from app.config import get_settings
+
+        t = get_settings().timeout_planner_s
+        resp = await asyncio.wait_for(
+            llm.complete("planner", msgs, response_format={"type": "json_object"}, timeout=t),
+            timeout=t * 2.5,  # room for one retry or the backup; else keyword router
         )
         if usage is not None:
             usage.update(llm.usage_of(resp))

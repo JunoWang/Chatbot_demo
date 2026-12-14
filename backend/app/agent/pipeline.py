@@ -197,27 +197,46 @@ async def gather(
 ) -> tuple[retrieval.RetrievalResult | None, sql_tool.SQLResult | None]:
     async def do_docs():
         with _Timer(steps, "retrieve") as st:
-            r = await retrieval.search(plan.query_rewrite, ctx.brand, top_k=5)
+            try:
+                r = await retrieval.search(plan.query_rewrite, ctx.brand, top_k=5)
+            except Exception as e:  # retrieval slow/down -> no passages
+                st.detail.update(error=type(e).__name__)
+                return retrieval.RetrievalResult(
+                    plan.query_rewrite, ctx.brand, "none", embedding_failed=True
+                )
             st.detail.update(
                 confident=r.confident,
                 top_similarity=r.top_similarity,
                 mode=r.mode,
                 embed_ms=round(r.embed_ms, 1),
+                embedding_failed=r.embedding_failed,
                 chunks=[(p.chunk_id, round(p.score, 4)) for p in r.passages],
             )
             return r
 
     async def do_sql():
+        from app.config import get_settings
+
         await emit("progress", {"stage": "sql", "message": "Looking up billing…"})
         with _Timer(steps, "sql", tool=plan.sql_tool) as st:
-            if plan.sql_tool and plan.sql_tool in sql_tool.TOOLS:
-                r = await asyncio.to_thread(sql_tool.TOOLS[plan.sql_tool], ctx.customer_id)
-            else:
-                r = await sql_tool.text_to_sql(
-                    plan.query_rewrite, ctx.customer_id, actor=ctx.rep_id
-                )
+            try:
+                if plan.sql_tool and plan.sql_tool in sql_tool.TOOLS:
+                    coro = asyncio.to_thread(sql_tool.TOOLS[plan.sql_tool], ctx.customer_id)
+                else:
+                    coro = sql_tool.text_to_sql(
+                        plan.query_rewrite, ctx.customer_id, actor=ctx.rep_id
+                    )
+                r = await asyncio.wait_for(coro, timeout=get_settings().timeout_sql_s)
+            except Exception as e:  # SQL down/slow -> overview card (degradation ladder)
+                r = sql_tool._fallback(ctx.customer_id, [])
+                r.error = f"billing lookup failed: {type(e).__name__}"
             st.detail.update(
-                source=r.source, rows=len(r.rows), retries=r.retries, blocked=r.blocked, sql=r.sql
+                source=r.source,
+                rows=len(r.rows),
+                retries=r.retries,
+                blocked=r.blocked,
+                sql=r.sql,
+                error=r.error,
             )
             return r
 
@@ -244,12 +263,20 @@ async def generate(
     steps: list[Step],
     feedback: str | None = None,
 ) -> dict:
+    from app.config import get_settings
+
     with _Timer(steps, "generate" if feedback is None else "regenerate") as st:
         resp = await llm.complete(
             "answer",
             build_messages(ctx, question, passages, sql, feedback),
             response_format={"type": "json_object"},
-            timeout=15,
+            timeout=get_settings().timeout_generate_s,
+        )
+        call = llm.LAST_CALL.get() or {}
+        st.detail.update(
+            backup=call.get("backup", False),
+            retries=call.get("retries", 0),
+            errors=call.get("errors", []),
         )
         u = llm.usage_of(resp)
         st.model, st.prompt_tokens, st.completion_tokens = (
@@ -337,15 +364,39 @@ async def run_turn(
             "attempts": [asdict(a) for a in sql.attempts],
         }
 
+    # Degraded inputs: embedding down (keyword search only) or billing lookup failed.
+    inputs_degraded = bool(
+        (docs and docs.embedding_failed) or (sql is not None and sql.source == "fallback_overview")
+    )
+    notes = [
+        x
+        for x in (
+            (docs and docs.embedding_failed and "keyword search only"),
+            (sql is not None and sql.error),
+        )
+        if x
+    ]
+
     # Nothing to ground an answer on -> say so without calling the model.
     has_sql = sql is not None and sql.ok and bool(sql.rows)
     if not passages and not has_sql:
+        if sql is not None and sql.source == "fallback_overview":
+            # The billing lookup failed: show the overview card, don't claim "no policy".
+            return _sources_only(res, steps, t_start, sql.error or "billing lookup failed", level=3)
         res.answer, res.confidence = IDK, "low"
         res.validation = {"ok": True, "errors": [], "cited": [], "note": "no material"}
+        res.degradation_reason = "; ".join(notes) or None
         return _finish(res, steps, t_start)
 
     if not use_llm or not llm.has_credentials(llm.model_for("answer")):
-        return _sources_only(res, steps, t_start, "answer model unavailable")
+        return _sources_only(
+            res,
+            steps,
+            t_start,
+            "answer model unavailable",
+            level=3 if inputs_degraded else 2,
+            notes=notes,
+        )
 
     try:
         out = await generate(ctx, question, passages, sql, steps)
@@ -360,22 +411,42 @@ async def run_turn(
                     out["answer"], out["citations"], passages, _sql_values(sql), ctx.brand
                 )
     except Exception as e:
-        return _sources_only(res, steps, t_start, f"generation failed: {type(e).__name__}")
+        reason = (
+            "all models unavailable"
+            if isinstance(e, llm.LLMUnavailable)
+            else f"generation failed: {type(e).__name__}"
+        )
+        return _sources_only(
+            res, steps, t_start, reason, level=3 if inputs_degraded else 2, notes=notes
+        )
 
     if not v.ok:
         res.validation = v.as_dict()
-        return _sources_only(res, steps, t_start, "validation failed twice")
+        return _sources_only(res, steps, t_start, "validation failed twice", notes=notes)
     res.answer, res.confidence = out["answer"], out["confidence"]
     res.citations = _citations(v.cited, passages, sql)
     res.validation = v.as_dict()
     gen = [s for s in steps if s.name in ("generate", "regenerate")]
     res.model_version = gen[-1].model if gen else None
+    if gen and gen[-1].detail.get("backup"):
+        res.degradation_level = 1
+        notes.insert(0, f"backup model {res.model_version}")
+    res.degradation_reason = "; ".join(notes) or None
     return _finish(res, steps, t_start)
 
 
-def _sources_only(res: TurnResult, steps: list[Step], t0: float, reason: str) -> TurnResult:
-    res.degradation_level = 2
-    res.degradation_reason = reason
+def _sources_only(
+    res: TurnResult,
+    steps: list[Step],
+    t0: float,
+    reason: str,
+    *,
+    level: int = 2,
+    notes: list[str] | None = None,
+) -> TurnResult:
+    """Ladder levels 2-3: show the retrieved passages / billing table, no generated answer."""
+    res.degradation_level = level
+    res.degradation_reason = "; ".join([reason, *(notes or [])])
     res.answer = None
     res.confidence = "low"
     res.citations = [

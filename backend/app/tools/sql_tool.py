@@ -105,6 +105,10 @@ class SQLResult:
 
 
 def _run(customer_id: str, sql: str, params: dict | None = None) -> tuple[list[str], list]:
+    from app.llm import resilience
+
+    if sql != OVERVIEW_SQL:  # the overview card is the last fallback; keep it reachable
+        resilience.check("sql_error")
     with customer_session(customer_id) as conn:
         cur = conn.execute(sql, params or {})
         cols = [d.name for d in cur.description]

@@ -38,7 +38,10 @@ def fresh_app_db(name: str) -> str:
     env = {**os.environ, "APP_DATABASE_URL": url, "PYTHONPATH": str(REPO / "backend")}
     subprocess.run(
         ["alembic", "-c", "backend/app/db/alembic.ini", "-n", "app", "upgrade", "head"],
-        cwd=REPO, env=env, check=True, capture_output=True,
+        cwd=REPO,
+        env=env,
+        check=True,
+        capture_output=True,
     )
     return url
 

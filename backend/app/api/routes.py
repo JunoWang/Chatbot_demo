@@ -214,3 +214,34 @@ async def upload_document(body: DocIn, rep: str = Rep) -> dict:
     )
     stats = await ingest_dir(REPO_ROOT / "data" / "docs")
     return {"doc_id": f"{body.brand}/upload-{slug}", "ingestion": stats.as_dict()}
+
+
+# ---------------------------------------------------------------- fault injection (demo)
+def _demo_only() -> None:
+    from app.config import get_settings
+
+    if not get_settings().demo_mode:
+        raise HTTPException(404, "not found")
+
+
+@router.get("/admin/faults")
+async def get_faults(rep: str = Rep) -> dict:
+    from app.llm import resilience
+
+    _demo_only()
+    return resilience.faults()
+
+
+@router.post("/admin/faults")
+async def set_faults(body: dict[str, bool], rep: str = Rep) -> dict:
+    from app.llm import resilience
+
+    _demo_only()
+    return resilience.set_faults(**body)
+
+
+@router.get("/admin/breakers")
+async def breakers(rep: str = Rep) -> dict:
+    from app.llm import resilience
+
+    return resilience.breaker_states()

@@ -35,6 +35,12 @@ class Settings(BaseSettings):
     model_answer: str = "gemini/gemini-2.5-flash"
     model_sql: str = "gemini/gemini-2.5-flash"
     model_judge: str = "gemini/gemini-2.5-pro"
+    # Backups (component 8): used after one retry on timeout / 429 / 5xx, or when the
+    # primary's circuit breaker is open. Empty = no backup for that role.
+    model_planner_backup: str = "gemini/gemini-2.5-flash"
+    model_answer_backup: str = "gemini/gemini-2.5-flash-lite"
+    model_sql_backup: str = "gemini/gemini-2.5-flash-lite"
+    model_judge_backup: str = ""
     model_embedding: str = "gemini/gemini-embedding-001"
     embedding_dim: int = 768
 
@@ -46,6 +52,14 @@ class Settings(BaseSettings):
     debounce_ms: int = 800
     turn_deadline_s: float = 20.0
     agent_engine: str = "pipeline"  # pipeline | adk
+    demo_mode: bool = True  # enables fault-injection switches
+
+    # Per-step timeouts (seconds)
+    timeout_planner_s: float = 0.8
+    timeout_embedding_s: float = 0.5
+    timeout_retrieval_s: float = 0.3
+    timeout_sql_s: float = 3.0
+    timeout_generate_s: float = 6.0  # per model attempt (answers are validated, then streamed)
 
     # Retrieval: below this top cosine similarity the tool returns "no confident result".
     # Calibrated per embedding model with evals/retrieval_eval.py.

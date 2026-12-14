@@ -6,7 +6,10 @@ Component 8 adds backup models, retries and circuit breaking on top of this.
 
 from __future__ import annotations
 
+import asyncio
+import contextvars
 import os
+import random
 from typing import Any, Literal
 
 import litellm
@@ -72,6 +75,44 @@ def _semaphore():
     return _SEM
 
 
+class LLMUnavailable(RuntimeError):
+    """Every model for the role failed or is circuit-open."""
+
+
+# What the last complete() call in this task actually did (model used, backup, retries).
+LAST_CALL: contextvars.ContextVar[dict | None] = contextvars.ContextVar("LAST_CALL", default=None)
+
+
+def models_for(role: Role) -> list[str]:
+    s = get_settings()
+    backup = getattr(s, f"model_{role}_backup", "")
+    return [m for m in (model_for(role), backup) if m]
+
+
+def _retryable(e: Exception) -> bool:
+    if isinstance(e, asyncio.TimeoutError | TimeoutError):
+        return True
+    status = getattr(e, "status_code", None)
+    if isinstance(status, int):
+        return status == 429 or status >= 500
+    name = type(e).__name__
+    return any(
+        k in name
+        for k in (
+            "Timeout",
+            "RateLimit",
+            "ServiceUnavailable",
+            "InternalServer",
+            "APIConnection",
+            "BadGateway",
+        )
+    )
+
+
+async def _acompletion(**kw: Any) -> Any:  # seam for tests
+    return await litellm.acompletion(**kw)
+
+
 async def complete(
     role: Role,
     messages: list[dict[str, Any]],
@@ -80,17 +121,76 @@ async def complete(
     temperature: float = 0.0,
     **kwargs: Any,
 ) -> Any:
-    """Chat completion with the model configured for `role`."""
+    """Chat completion for `role`: primary model, one retry with jittered backoff on
+    timeout/429/5xx, then the backup model. Circuit-open models are skipped."""
+    from app.llm import resilience
+
     _load_dotenv_into_environ()
-    async with _semaphore():
-        return await litellm.acompletion(
-            model=model_for(role),
-            messages=messages,
-            temperature=temperature,
-            response_format=response_format,
-            timeout=kwargs.pop("timeout", get_settings().llm_timeout_s),
-            **kwargs,
-        )
+    timeout = kwargs.pop("timeout", get_settings().llm_timeout_s)
+    # Total time for all attempts (retry + backup): no call outlives its budget.
+    budget = kwargs.pop("budget", timeout * 2)
+    t_end = asyncio.get_running_loop().time() + budget
+    models = models_for(role)
+    errors: list[str] = []
+    retries = 0
+    for idx, model in enumerate(models):
+        br = resilience.breaker(f"model:{model}")
+        if not br.allow():
+            errors.append(f"{model}: circuit open")
+            continue
+        for attempt in range(2):
+            remaining = t_end - asyncio.get_running_loop().time()
+            if remaining <= 0.05:
+                errors.append(f"{model}: budget exhausted")
+                break
+            try:
+                resilience.check("all_models_down")
+                if idx == 0:
+                    resilience.check("primary_model_down")
+                async with _semaphore():
+                    resp = await asyncio.wait_for(
+                        _acompletion(
+                            model=model,
+                            messages=messages,
+                            temperature=temperature,
+                            response_format=response_format,
+                            timeout=min(timeout, remaining),
+                            **kwargs,
+                        ),
+                        timeout=min(timeout, remaining),
+                    )
+                br.record(True)
+                LAST_CALL.set(
+                    {
+                        "role": role,
+                        "model": model,
+                        "backup": idx > 0,
+                        "retries": retries,
+                        "errors": errors,
+                    }
+                )
+                return resp
+            except resilience.InjectedFault as e:
+                br.record(False)
+                errors.append(f"{model}: {e}")
+                break  # an outage: go straight to the backup
+            except Exception as e:
+                br.record(False)
+                errors.append(f"{model}: {type(e).__name__}")
+                if (
+                    attempt == 0
+                    and _retryable(e)
+                    and br.allow()
+                    and t_end - asyncio.get_running_loop().time() > 0.5
+                ):
+                    retries += 1
+                    await asyncio.sleep(0.2 + random.random() * 0.3)
+                    continue
+                break
+    LAST_CALL.set(
+        {"role": role, "model": None, "backup": False, "retries": retries, "errors": errors}
+    )
+    raise LLMUnavailable("; ".join(errors) or f"no model configured for {role}")
 
 
 def usage_of(resp: Any) -> dict:
@@ -108,8 +208,11 @@ EMBED_STATS = {"calls": 0, "texts": 0}
 
 async def embed(texts: list[str], *, task: str = "RETRIEVAL_DOCUMENT") -> list[list[float]]:
     """Batch-embed texts with the configured embedding model and dimension."""
+    from app.llm import resilience
+
     _load_dotenv_into_environ()
     s = get_settings()
+    resilience.check("embedding_down")
     EMBED_STATS["calls"] += 1
     EMBED_STATS["texts"] += len(texts)
     if s.model_embedding.startswith("local/"):

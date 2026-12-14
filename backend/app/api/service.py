@@ -194,8 +194,16 @@ class ConversationService:
                 {"code": "deadline", "message": "Assist timed out for this turn"},
             )
         except Exception as e:
+            # Ladder level 4: nothing usable (e.g. database down). Say so plainly.
             await bus.publish(
-                st.conversation_id, "error", {"code": "internal", "message": type(e).__name__}
+                st.conversation_id,
+                "error",
+                {
+                    "code": "unavailable",
+                    "degradation_level": 4,
+                    "message": f"Assist unavailable for this turn ({type(e).__name__}). "
+                    "Continue the call; suggestions resume automatically.",
+                },
             )
 
     async def _run(self, ctx: pipeline.TurnContext, question: str, emit) -> pipeline.TurnResult:

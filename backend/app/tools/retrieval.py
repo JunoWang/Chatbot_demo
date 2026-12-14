@@ -90,6 +90,7 @@ class RetrievalResult:
     top_similarity: float | None = None
     latency_ms: float = 0.0  # SQL only, excluding query embedding
     embed_ms: float = 0.0
+    embedding_failed: bool = False
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -106,7 +107,24 @@ async def embed_query(text: str) -> list[float]:
     now = time.monotonic()
     if hit and now - hit[0] < CACHE_TTL_S:
         return hit[1]
-    vec = (await llm.embed([text], task="RETRIEVAL_QUERY"))[0]
+    import asyncio
+
+    from app.llm import resilience
+
+    br = resilience.breaker("embedding")
+    if not br.allow():
+        raise RuntimeError("embedding circuit open")
+    try:
+        vec = (
+            await asyncio.wait_for(
+                llm.embed([text], task="RETRIEVAL_QUERY"),
+                timeout=get_settings().timeout_embedding_s,
+            )
+        )[0]
+        br.record(True)
+    except Exception:
+        br.record(False)
+        raise
     _CACHE[key] = (now, vec)
     if len(_CACHE) > 5000:
         for k in sorted(_CACHE, key=lambda k: _CACHE[k][0])[:1000]:
@@ -223,17 +241,36 @@ async def search(
     conninfo: str | None = None,
     gate: bool = True,
 ) -> RetrievalResult:
-    """Top-k passages for `query` within `brand`; empty + confident=False if nothing fits."""
+    """Top-k passages for `query` within `brand`; empty + confident=False if nothing fits.
+
+    Embedding down or slower than its timeout -> full-text only. The SQL itself is bounded
+    by the retrieval timeout and runs off the event loop."""
+    import asyncio
+
     t0 = time.perf_counter()
     qvec = None
+    embedding_failed = False
     if mode != "fts":
         try:
             qvec = await embed_query(query)
         except Exception:
-            mode = "fts"  # embedding down -> full-text only (component 8 ladder)
+            mode = "fts"  # degradation ladder: keyword search only
+            embedding_failed = True
     embed_ms = (time.perf_counter() - t0) * 1000
-    res = search_sync(
-        query, brand, qvec, top_k=top_k, mode=mode, today=today, conninfo=conninfo, gate=gate
+    res = await asyncio.wait_for(
+        asyncio.to_thread(
+            search_sync,
+            query,
+            brand,
+            qvec,
+            top_k=top_k,
+            mode=mode,
+            today=today,
+            conninfo=conninfo,
+            gate=gate,
+        ),
+        timeout=get_settings().timeout_retrieval_s,
     )
     res.embed_ms = embed_ms
+    res.embedding_failed = embedding_failed
     return res
