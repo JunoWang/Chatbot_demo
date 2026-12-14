@@ -3,6 +3,10 @@ on: [push, pull_request]
 jobs:
   lint-test:
     runs-on: ubuntu-latest
+    env:
+      # No model keys in CI: offline embedder; evals run in offline mode against the
+      # offline baseline in evals/baseline.json.
+      MODEL_EMBEDDING: local/hash
     services:
       db:
         image: pgvector/pgvector:pg16
@@ -18,4 +22,8 @@ jobs:
       - run: uv run ruff check . && uv run ruff format --check .
       - name: create databases
         run: psql postgresql://postgres:postgres@localhost:5433/postgres -f infra/initdb/01-databases.sql
+      - name: migrate, seed and ingest
+        run: make migrate seed
       - run: uv run pytest -q
+      - name: deterministic evals and regression gate
+        run: make eval-ci

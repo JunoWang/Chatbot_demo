@@ -229,7 +229,11 @@ def _parse_answer(content: str) -> dict:
 
 # ------------------------------------------------------------------ steps
 async def gather(
-    plan: planner_mod.Plan, ctx: TurnContext, steps: list[Step], emit: Emit = _noop_emit
+    plan: planner_mod.Plan,
+    ctx: TurnContext,
+    steps: list[Step],
+    emit: Emit = _noop_emit,
+    use_llm: bool = True,
 ) -> tuple[retrieval.RetrievalResult | None, sql_tool.SQLResult | None]:
     async def do_docs():
         with _Timer(steps, "retrieve") as st:
@@ -258,6 +262,12 @@ async def gather(
             try:
                 if plan.sql_tool and plan.sql_tool in sql_tool.TOOLS:
                     coro = asyncio.to_thread(sql_tool.TOOLS[plan.sql_tool], ctx.customer_id)
+                elif not use_llm or not llm.has_credentials(llm.model_for("sql")):
+                    # No SQL model: don't attempt a call that cannot succeed.
+                    r = sql_tool._fallback(ctx.customer_id, [])
+                    r.error = "billing lookup needs the SQL model (not configured)"
+                    st.detail.update(source=r.source, rows=len(r.rows), error=r.error)
+                    return r
                 else:
                     coro = sql_tool.text_to_sql(
                         plan.query_rewrite, ctx.customer_id, actor=ctx.rep_id
@@ -433,7 +443,7 @@ async def _run_turn(
     if not p.need_suggestion:
         return _finish(res, steps, t_start)
 
-    docs, sql = await gather(p, ctx, steps, emit)
+    docs, sql = await gather(p, ctx, steps, emit, use_llm=use_llm)
     passages = docs.passages if docs else []
     res.passages = [asdict(x) for x in passages]
     if sql is not None:

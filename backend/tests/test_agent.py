@@ -311,7 +311,7 @@ async def test_adk_graph_trajectory():
         for p in e.content.parts
         if p.function_call
     ]
-    assert calls == ["search_knowledge_base", "billing_compare_last_two_invoices"]
+    assert calls == ["search_knowledge_base", "billing_lookup"]
     assert state["result"]["degradation_level"] == 0
     assert state["result"]["validation"]["ok"]
 

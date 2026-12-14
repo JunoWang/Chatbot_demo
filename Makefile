@@ -1,4 +1,4 @@
-.PHONY: fe-install fe-dev fe-build install db migrate ingest eval-retrieval eval-sql eval-routing adk-web up down api test test-unit lint fmt seed deploy
+.PHONY: fe-install fe-dev fe-build install db migrate ingest eval eval-e2e eval-ci eval-baseline eval-models eval-judge eval-adk eval-report eval-retrieval eval-sql eval-routing adk-web up down api test test-unit lint fmt seed deploy
 export PYTHONPATH := $(CURDIR)/backend
 
 COMPOSE = docker compose -f infra/docker-compose.yml
@@ -61,6 +61,41 @@ eval-sql:
 
 eval-retrieval:
 	uv run python evals/retrieval_eval.py --compare
+
+# Everything, one command: component evals, end-to-end, ADK trajectory, judge (with a key),
+# report (evals/reports/index.html) and the regression gate.
+eval:
+	uv run python evals/retrieval_eval.py --compare
+	uv run python evals/sql_eval.py
+	uv run python evals/routing_eval.py
+	uv run python evals/e2e_eval.py
+	uv run python evals/adk_eval.py --export --run
+	uv run python evals/judge.py --agreement --run latest-llm
+	uv run python evals/report.py
+	uv run python evals/gate.py
+
+eval-e2e:
+	uv run python evals/e2e_eval.py
+
+# What CI runs: no model key, deterministic checks only, then the gate.
+eval-ci:
+	uv run python evals/e2e_eval.py --offline --no-persist
+	uv run python evals/gate.py --mode offline
+
+eval-baseline:
+	uv run python evals/gate.py --update
+
+eval-models:
+	uv run python evals/compare_models.py
+
+eval-judge:
+	uv run python evals/judge.py --agreement
+
+eval-adk:
+	uv run python evals/adk_eval.py --export --run
+
+eval-report:
+	uv run python evals/report.py
 
 ingest:
 	uv run python -m app.ingestion.run data/docs/

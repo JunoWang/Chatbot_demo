@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import atexit
 from collections.abc import Iterator
 from contextlib import contextmanager
 from functools import lru_cache
@@ -11,6 +12,16 @@ from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
 from app.config import get_settings
+
+
+def _close_pools() -> None:
+    """Close open pools at interpreter exit (avoids psycopg_pool's __del__ join error)."""
+    for f in (app_pool, billing_ro_pool):
+        if f.cache_info().currsize:
+            f().close()
+
+
+atexit.register(_close_pools)
 
 
 @lru_cache

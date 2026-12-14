@@ -1,0 +1,21 @@
+{
+  "offline": {
+    "metrics": {
+      "routing": 0.8219,
+      "retrieval": 0.8571,
+      "sql_match": 0.2333,
+      "numbers": null,
+      "citations": null,
+      "refusal": 0.8308,
+      "security": 1.0
+    },
+    "run_id": "202612140246499d7e",
+    "models": {
+      "planner": "keyword router",
+      "answer": "none (sources only)",
+      "sql": "tools only",
+      "embedding": "local/hash"
+    },
+    "updated": "2026-12-14T02:47:06+00:00"
+  }
+}

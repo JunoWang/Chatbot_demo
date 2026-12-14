@@ -171,8 +171,8 @@ class GatherAgent(BaseAgent):
         if plan.route in ("sql", "both"):
             calls.append(
                 types.Part.from_function_call(
-                    name=f"billing_{plan.sql_tool or 'text_to_sql'}",
-                    args={"question": plan.query_rewrite},
+                    name="billing_lookup",
+                    args={"tool": plan.sql_tool or "text_to_sql", "question": plan.query_rewrite},
                 )
             )
         yield _event(self, ctx, parts=calls)
@@ -206,7 +206,7 @@ class GatherAgent(BaseAgent):
         if plan.route in ("sql", "both"):
             responses.append(
                 types.Part.from_function_response(
-                    name=f"billing_{plan.sql_tool or 'text_to_sql'}",
+                    name="billing_lookup",
                     response={
                         "source": sql_d and sql_d["source"],
                         "rows": len(sql_d["rows"]) if sql_d else 0,

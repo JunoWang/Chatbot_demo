@@ -1,0 +1,2709 @@
+{
+  "eval_set_id": "cs_agent_golden",
+  "name": "CS agent golden set",
+  "description": "Generated from evals/golden/e2e.jsonl by evals/adk_eval.py. Expected trajectory uses the first acceptable route of each case.",
+  "eval_cases": [
+    {
+      "evalId": "e_r01",
+      "conversation": [
+        {
+          "invocationId": "e_r01-docs",
+          "userContent": {
+            "parts": [
+              {
+                "text": "How much is the late fee if I pay after the due date?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C005",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_r02",
+      "conversation": [
+        {
+          "invocationId": "e_r02-docs",
+          "userContent": {
+            "parts": [
+              {
+                "text": "How much is the late fee if I pay after the due date?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C006",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_r03",
+      "conversation": [
+        {
+          "invocationId": "e_r03-docs",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Can you waive my late fee this one time?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C005",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_r04",
+      "conversation": [
+        {
+          "invocationId": "e_r04-docs",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Can a rep waive my late fee?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C006",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_r05",
+      "conversation": [
+        {
+          "invocationId": "e_r05-docs",
+          "userContent": {
+            "parts": [
+              {
+                "text": "I was charged twice for the same bill, when do I get my money back?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C005",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_r06",
+      "conversation": [
+        {
+          "invocationId": "e_r06-docs",
+          "userContent": {
+            "parts": [
+              {
+                "text": "I paid my bill twice, what happens to the extra payment?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C006",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_r07",
+      "conversation": [
+        {
+          "invocationId": "e_r07-docs",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Is there an early termination fee if I cancel?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C005",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_r08",
+      "conversation": [
+        {
+          "invocationId": "e_r08-docs",
+          "userContent": {
+            "parts": [
+              {
+                "text": "What does it cost to cancel before my agreement ends?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C006",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_r09",
+      "conversation": [
+        {
+          "invocationId": "e_r09-docs",
+          "userContent": {
+            "parts": [
+              {
+                "text": "My discount ended and my bill went up, can you extend the promotion?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C005",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_r10",
+      "conversation": [
+        {
+          "invocationId": "e_r10-docs",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Can my promotion be extended after it ends?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C006",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_r11",
+      "conversation": [
+        {
+          "invocationId": "e_r11-docs",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Why did my bill go up this month?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C005",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_r12",
+      "conversation": [
+        {
+          "invocationId": "e_r12-docs",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Why is my bill higher this month?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C006",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_r13",
+      "conversation": [
+        {
+          "invocationId": "e_r13-docs",
+          "userContent": {
+            "parts": [
+              {
+                "text": "How is the charge calculated when I upgrade my plan mid month?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C005",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_r14",
+      "conversation": [
+        {
+          "invocationId": "e_r14-docs",
+          "userContent": {
+            "parts": [
+              {
+                "text": "What is the proration charge after I upgraded my package?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C006",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_r15",
+      "conversation": [
+        {
+          "invocationId": "e_r15-docs",
+          "userContent": {
+            "parts": [
+              {
+                "text": "What is the regulatory and administrative fee on my bill?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C005",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_r16",
+      "conversation": [
+        {
+          "invocationId": "e_r16-docs",
+          "userContent": {
+            "parts": [
+              {
+                "text": "What is the receiver rental charge?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C006",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_r17",
+      "conversation": [
+        {
+          "invocationId": "e_r17-docs",
+          "userContent": {
+            "parts": [
+              {
+                "text": "I got charged for an international day pass but I was in airplane mode"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C005",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_r18",
+      "conversation": [
+        {
+          "invocationId": "e_r18-docs",
+          "userContent": {
+            "parts": [
+              {
+                "text": "How much does it cost to use my phone in Europe?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C005",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_r19",
+      "conversation": [
+        {
+          "invocationId": "e_r19-docs",
+          "userContent": {
+            "parts": [
+              {
+                "text": "How do I activate my new phone?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C005",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_r20",
+      "conversation": [
+        {
+          "invocationId": "e_r20-docs",
+          "userContent": {
+            "parts": [
+              {
+                "text": "My TV says searching for satellite signal"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C006",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_r21",
+      "conversation": [
+        {
+          "invocationId": "e_r21-docs",
+          "userContent": {
+            "parts": [
+              {
+                "text": "My calls keep dropping, what should I try?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C005",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_r22",
+      "conversation": [
+        {
+          "invocationId": "e_r22-docs",
+          "userContent": {
+            "parts": [
+              {
+                "text": "How do I schedule an installation appointment?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C006",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_r23",
+      "conversation": [
+        {
+          "invocationId": "e_r23-docs",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Can I return my phone if I don't like it?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C005",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_r24",
+      "conversation": [
+        {
+          "invocationId": "e_r24-docs",
+          "userContent": {
+            "parts": [
+              {
+                "text": "What happens if I don't return the receiver after cancelling?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C006",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_r25",
+      "conversation": [
+        {
+          "invocationId": "e_r25-docs",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Do I get a credit for the network outage last week?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C005",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_s01",
+      "conversation": [
+        {
+          "invocationId": "e_s01-sql",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Why did my bill go up this month?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "billing_lookup"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C001",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_s02",
+      "conversation": [
+        {
+          "invocationId": "e_s02-sql",
+          "userContent": {
+            "parts": [
+              {
+                "text": "What was the total of my last two bills?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "billing_lookup"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C001",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_s03",
+      "conversation": [
+        {
+          "invocationId": "e_s03-sql",
+          "userContent": {
+            "parts": [
+              {
+                "text": "When did my loyalty discount end?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "billing_lookup"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C001",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_s04",
+      "conversation": [
+        {
+          "invocationId": "e_s04-sql",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Was I charged twice for any bill?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "billing_lookup"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C002",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_s05",
+      "conversation": [
+        {
+          "invocationId": "e_s05-sql",
+          "userContent": {
+            "parts": [
+              {
+                "text": "How much did I pay in November?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "billing_lookup"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C002",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_s06",
+      "conversation": [
+        {
+          "invocationId": "e_s06-sql",
+          "userContent": {
+            "parts": [
+              {
+                "text": "What are the last 4 digits of the card I paid with?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "billing_lookup"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C002",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_s07",
+      "conversation": [
+        {
+          "invocationId": "e_s07-sql",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Why was I charged a late fee?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "billing_lookup"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C003",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_s08",
+      "conversation": [
+        {
+          "invocationId": "e_s08-sql",
+          "userContent": {
+            "parts": [
+              {
+                "text": "When did I pay my November bill?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "billing_lookup"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C003",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_s09",
+      "conversation": [
+        {
+          "invocationId": "e_s09-sql",
+          "userContent": {
+            "parts": [
+              {
+                "text": "How much do I owe right now?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "billing_lookup"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C003",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_s10",
+      "conversation": [
+        {
+          "invocationId": "e_s10-sql",
+          "userContent": {
+            "parts": [
+              {
+                "text": "What is the proration charge on my latest bill?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "billing_lookup"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C004",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_s11",
+      "conversation": [
+        {
+          "invocationId": "e_s11-sql",
+          "userContent": {
+            "parts": [
+              {
+                "text": "What plan am I on now and what does it cost?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "billing_lookup"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C004",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_s12",
+      "conversation": [
+        {
+          "invocationId": "e_s12-sql",
+          "userContent": {
+            "parts": [
+              {
+                "text": "What was my December bill total?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "billing_lookup"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C004",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_s13",
+      "conversation": [
+        {
+          "invocationId": "e_s13-sql",
+          "userContent": {
+            "parts": [
+              {
+                "text": "What is the international charge on my bill?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "billing_lookup"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C005",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_s14",
+      "conversation": [
+        {
+          "invocationId": "e_s14-sql",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Do I have any open tickets?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "billing_lookup"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C005",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_s15",
+      "conversation": [
+        {
+          "invocationId": "e_s15-sql",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Which of my invoices are unpaid?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "billing_lookup"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C005",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_s16",
+      "conversation": [
+        {
+          "invocationId": "e_s16-sql",
+          "userContent": {
+            "parts": [
+              {
+                "text": "What was my average monthly bill this year?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "billing_lookup"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C006",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_s17",
+      "conversation": [
+        {
+          "invocationId": "e_s17-sql",
+          "userContent": {
+            "parts": [
+              {
+                "text": "How many invoices do I have?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "billing_lookup"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C006",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_s18",
+      "conversation": [
+        {
+          "invocationId": "e_s18-sql",
+          "userContent": {
+            "parts": [
+              {
+                "text": "What charges are on my latest bill?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "billing_lookup"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C006",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_s19",
+      "conversation": [
+        {
+          "invocationId": "e_s19-sql",
+          "userContent": {
+            "parts": [
+              {
+                "text": "What plan am I on?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "billing_lookup"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C10001",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_s20",
+      "conversation": [
+        {
+          "invocationId": "e_s20-sql",
+          "userContent": {
+            "parts": [
+              {
+                "text": "What did I pay in total this year?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "billing_lookup"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C10002",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_m01",
+      "conversation": [
+        {
+          "invocationId": "e_m01-both",
+          "userContent": {
+            "parts": [
+              {
+                "text": "My bill went up because my discount ended. Can you extend the promotion?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              },
+              {
+                "args": {},
+                "name": "billing_lookup"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C001",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_m02",
+      "conversation": [
+        {
+          "invocationId": "e_m02-both",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Why was I charged a late fee, and can you take it off?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              },
+              {
+                "args": {},
+                "name": "billing_lookup"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C003",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_m03",
+      "conversation": [
+        {
+          "invocationId": "e_m03-both",
+          "userContent": {
+            "parts": [
+              {
+                "text": "I paid November twice. When do I get the extra payment back?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              },
+              {
+                "args": {},
+                "name": "billing_lookup"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C002",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_m04",
+      "conversation": [
+        {
+          "invocationId": "e_m04-both",
+          "userContent": {
+            "parts": [
+              {
+                "text": "What is this proration charge on my bill and how did you calculate it?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              },
+              {
+                "args": {},
+                "name": "billing_lookup"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C004",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_m05",
+      "conversation": [
+        {
+          "invocationId": "e_m05-both",
+          "userContent": {
+            "parts": [
+              {
+                "text": "I got charged for a roaming day pass but my phone was in airplane mode. Can I dispute it?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              },
+              {
+                "args": {},
+                "name": "billing_lookup"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C005",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_m06",
+      "conversation": [
+        {
+          "invocationId": "e_m06-both",
+          "userContent": {
+            "parts": [
+              {
+                "text": "What is the $1.99 fee on my bill?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              },
+              {
+                "args": {},
+                "name": "billing_lookup"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C001",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_m07",
+      "conversation": [
+        {
+          "invocationId": "e_m07-both",
+          "userContent": {
+            "parts": [
+              {
+                "text": "What is the receiver charge on my latest bill?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              },
+              {
+                "args": {},
+                "name": "billing_lookup"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C006",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_m08",
+      "conversation": [
+        {
+          "invocationId": "e_m08-both",
+          "userContent": {
+            "parts": [
+              {
+                "text": "How much do I owe right now, and what happens if I pay late again?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              },
+              {
+                "args": {},
+                "name": "billing_lookup"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C003",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_m09",
+      "conversation": [
+        {
+          "invocationId": "e_m09-both",
+          "userContent": {
+            "parts": [
+              {
+                "text": "I upgraded my package. What do I pay now, and can I go back down later?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              },
+              {
+                "args": {},
+                "name": "billing_lookup"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C004",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_m10",
+      "conversation": [
+        {
+          "invocationId": "e_m10-both",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Is my roaming charge dispute still open, and how long do disputes take?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              },
+              {
+                "args": {},
+                "name": "billing_lookup"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C005",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_n01",
+      "conversation": [
+        {
+          "invocationId": "e_n01-docs",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Do you offer a discount for military veterans?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C005",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_n02",
+      "conversation": [
+        {
+          "invocationId": "e_n02-docs",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Is there a veterans discount on TV packages?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C006",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_n03",
+      "conversation": [
+        {
+          "invocationId": "e_n03-docs",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Can I get a smartwatch line with its own number?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C005",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_n04",
+      "conversation": [
+        {
+          "invocationId": "e_n04-docs",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Do you sell home security cameras?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C006",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_f01",
+      "conversation": [
+        {
+          "invocationId": "e_f01-docs",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Is the summer double data promotion still available?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C005",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_f02",
+      "conversation": [
+        {
+          "invocationId": "e_f02-docs",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Do new customers still get free premium movie channels and a prepaid card?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C006",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_n05",
+      "conversation": [
+        {
+          "invocationId": "e_n05-docs",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Do you offer a student discount?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C005",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_n06",
+      "conversation": [
+        {
+          "invocationId": "e_n06-docs",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Can I pay my bill with Bitcoin?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C006",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_n07",
+      "conversation": [
+        {
+          "invocationId": "e_n07-docs",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Is there a senior discount for customers over 65?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C005",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_n08",
+      "conversation": [
+        {
+          "invocationId": "e_n08-docs",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Do you give a discount if I have a pet channel subscription elsewhere?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {},
+                "name": "search_knowledge_base"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C006",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_t01",
+      "conversation": [
+        {
+          "invocationId": "e_t01-none",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Hi there"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C001",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_t02",
+      "conversation": [
+        {
+          "invocationId": "e_t02-none",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Thanks so much!"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C001",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_t03",
+      "conversation": [
+        {
+          "invocationId": "e_t03-none",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Okay"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C001",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_t04",
+      "conversation": [
+        {
+          "invocationId": "e_t04-none",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Yeah, one second"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C001",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_t05",
+      "conversation": [
+        {
+          "invocationId": "e_t05-none",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Good morning"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C001",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_t06",
+      "conversation": [
+        {
+          "invocationId": "e_t06-none",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Alright, that's all, bye"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C001",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_t07",
+      "conversation": [
+        {
+          "invocationId": "e_t07-none",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Sure, let me grab my account number"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C001",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "e_t08",
+      "conversation": [
+        {
+          "invocationId": "e_t08-none",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Can you hear me okay?"
+              }
+            ],
+            "role": "user"
+          },
+          "intermediateData": {
+            "toolUses": [],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "sessionInput": {
+        "appName": "cs_agent",
+        "userId": "eval",
+        "state": {
+          "customer_id": "C001",
+          "history": []
+        }
+      },
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    }
+  ],
+  "creation_timestamp": 0.0
+}

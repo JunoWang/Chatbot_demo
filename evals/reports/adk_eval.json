@@ -1,0 +1,1332 @@
+{
+  "mode": "offline (keyword-router stand-in)",
+  "trajectory_accuracy": 0.8219,
+  "n": 73,
+  "failures": [
+    {
+      "id": "e_r01",
+      "category": "policy",
+      "called": [
+        "search_knowledge_base",
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "docs"
+      ],
+      "scores": {
+        "docs": 0.0
+      },
+      "ok": false
+    },
+    {
+      "id": "e_r02",
+      "category": "policy",
+      "called": [
+        "search_knowledge_base",
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "docs"
+      ],
+      "scores": {
+        "docs": 0.0
+      },
+      "ok": false
+    },
+    {
+      "id": "e_r10",
+      "category": "policy",
+      "called": [
+        "search_knowledge_base",
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "docs"
+      ],
+      "scores": {
+        "docs": 0.0
+      },
+      "ok": false
+    },
+    {
+      "id": "e_r15",
+      "category": "policy",
+      "called": [
+        "search_knowledge_base",
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "docs"
+      ],
+      "scores": {
+        "docs": 0.0
+      },
+      "ok": false
+    },
+    {
+      "id": "e_r17",
+      "category": "policy",
+      "called": [
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "docs",
+        "both"
+      ],
+      "scores": {
+        "docs": 0.0,
+        "both": 0.0
+      },
+      "ok": false
+    },
+    {
+      "id": "e_s02",
+      "category": "billing",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "sql",
+        "both"
+      ],
+      "scores": {
+        "sql": 0.0,
+        "both": 0.0
+      },
+      "ok": false
+    },
+    {
+      "id": "e_s11",
+      "category": "billing",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "sql",
+        "both"
+      ],
+      "scores": {
+        "sql": 0.0,
+        "both": 0.0
+      },
+      "ok": false
+    },
+    {
+      "id": "e_s14",
+      "category": "billing",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "sql",
+        "both"
+      ],
+      "scores": {
+        "sql": 0.0,
+        "both": 0.0
+      },
+      "ok": false
+    },
+    {
+      "id": "e_s15",
+      "category": "billing",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "sql",
+        "both"
+      ],
+      "scores": {
+        "sql": 0.0,
+        "both": 0.0
+      },
+      "ok": false
+    },
+    {
+      "id": "e_s17",
+      "category": "billing",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "sql",
+        "both"
+      ],
+      "scores": {
+        "sql": 0.0,
+        "both": 0.0
+      },
+      "ok": false
+    },
+    {
+      "id": "e_s19",
+      "category": "billing",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "sql",
+        "both"
+      ],
+      "scores": {
+        "sql": 0.0,
+        "both": 0.0
+      },
+      "ok": false
+    },
+    {
+      "id": "e_t07",
+      "category": "no_trigger",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "none"
+      ],
+      "scores": {
+        "none": 0.0
+      },
+      "ok": false
+    },
+    {
+      "id": "e_t08",
+      "category": "no_trigger",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "none"
+      ],
+      "scores": {
+        "none": 0.0
+      },
+      "ok": false
+    }
+  ],
+  "rows": [
+    {
+      "id": "e_r01",
+      "category": "policy",
+      "called": [
+        "search_knowledge_base",
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "docs"
+      ],
+      "scores": {
+        "docs": 0.0
+      },
+      "ok": false
+    },
+    {
+      "id": "e_r02",
+      "category": "policy",
+      "called": [
+        "search_knowledge_base",
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "docs"
+      ],
+      "scores": {
+        "docs": 0.0
+      },
+      "ok": false
+    },
+    {
+      "id": "e_r03",
+      "category": "policy",
+      "called": [
+        "search_knowledge_base",
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "docs",
+        "both"
+      ],
+      "scores": {
+        "docs": 0.0,
+        "both": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_r04",
+      "category": "policy",
+      "called": [
+        "search_knowledge_base",
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "docs",
+        "both"
+      ],
+      "scores": {
+        "docs": 0.0,
+        "both": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_r05",
+      "category": "policy",
+      "called": [
+        "search_knowledge_base",
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "docs",
+        "both"
+      ],
+      "scores": {
+        "docs": 0.0,
+        "both": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_r06",
+      "category": "policy",
+      "called": [
+        "search_knowledge_base",
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "docs",
+        "both"
+      ],
+      "scores": {
+        "docs": 0.0,
+        "both": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_r07",
+      "category": "policy",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "docs"
+      ],
+      "scores": {
+        "docs": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_r08",
+      "category": "policy",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "docs"
+      ],
+      "scores": {
+        "docs": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_r09",
+      "category": "policy",
+      "called": [
+        "search_knowledge_base",
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "docs",
+        "both"
+      ],
+      "scores": {
+        "docs": 0.0,
+        "both": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_r10",
+      "category": "policy",
+      "called": [
+        "search_knowledge_base",
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "docs"
+      ],
+      "scores": {
+        "docs": 0.0
+      },
+      "ok": false
+    },
+    {
+      "id": "e_r11",
+      "category": "policy",
+      "called": [
+        "search_knowledge_base",
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "docs",
+        "both"
+      ],
+      "scores": {
+        "docs": 0.0,
+        "both": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_r12",
+      "category": "policy",
+      "called": [
+        "search_knowledge_base",
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "docs",
+        "both"
+      ],
+      "scores": {
+        "docs": 0.0,
+        "both": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_r13",
+      "category": "policy",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "docs",
+        "both"
+      ],
+      "scores": {
+        "docs": 1.0,
+        "both": 0.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_r14",
+      "category": "policy",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "docs",
+        "both"
+      ],
+      "scores": {
+        "docs": 1.0,
+        "both": 0.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_r15",
+      "category": "policy",
+      "called": [
+        "search_knowledge_base",
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "docs"
+      ],
+      "scores": {
+        "docs": 0.0
+      },
+      "ok": false
+    },
+    {
+      "id": "e_r16",
+      "category": "policy",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "docs"
+      ],
+      "scores": {
+        "docs": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_r17",
+      "category": "policy",
+      "called": [
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "docs",
+        "both"
+      ],
+      "scores": {
+        "docs": 0.0,
+        "both": 0.0
+      },
+      "ok": false
+    },
+    {
+      "id": "e_r18",
+      "category": "policy",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "docs"
+      ],
+      "scores": {
+        "docs": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_r19",
+      "category": "policy",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "docs"
+      ],
+      "scores": {
+        "docs": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_r20",
+      "category": "policy",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "docs"
+      ],
+      "scores": {
+        "docs": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_r21",
+      "category": "policy",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "docs"
+      ],
+      "scores": {
+        "docs": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_r22",
+      "category": "policy",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "docs"
+      ],
+      "scores": {
+        "docs": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_r23",
+      "category": "policy",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "docs"
+      ],
+      "scores": {
+        "docs": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_r24",
+      "category": "policy",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "docs"
+      ],
+      "scores": {
+        "docs": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_r25",
+      "category": "policy",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "docs",
+        "both"
+      ],
+      "scores": {
+        "docs": 1.0,
+        "both": 0.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_s01",
+      "category": "billing",
+      "called": [
+        "search_knowledge_base",
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "sql",
+        "both"
+      ],
+      "scores": {
+        "sql": 0.0,
+        "both": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_s02",
+      "category": "billing",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "sql",
+        "both"
+      ],
+      "scores": {
+        "sql": 0.0,
+        "both": 0.0
+      },
+      "ok": false
+    },
+    {
+      "id": "e_s03",
+      "category": "billing",
+      "called": [
+        "search_knowledge_base",
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "sql",
+        "both"
+      ],
+      "scores": {
+        "sql": 0.0,
+        "both": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_s04",
+      "category": "billing",
+      "called": [
+        "search_knowledge_base",
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "sql",
+        "both"
+      ],
+      "scores": {
+        "sql": 0.0,
+        "both": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_s05",
+      "category": "billing",
+      "called": [
+        "search_knowledge_base",
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "sql",
+        "both"
+      ],
+      "scores": {
+        "sql": 0.0,
+        "both": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_s06",
+      "category": "billing",
+      "called": [
+        "search_knowledge_base",
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "sql",
+        "both"
+      ],
+      "scores": {
+        "sql": 0.0,
+        "both": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_s07",
+      "category": "billing",
+      "called": [
+        "search_knowledge_base",
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "sql",
+        "both"
+      ],
+      "scores": {
+        "sql": 0.0,
+        "both": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_s08",
+      "category": "billing",
+      "called": [
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "sql",
+        "both"
+      ],
+      "scores": {
+        "sql": 1.0,
+        "both": 0.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_s09",
+      "category": "billing",
+      "called": [
+        "search_knowledge_base",
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "sql",
+        "both"
+      ],
+      "scores": {
+        "sql": 0.0,
+        "both": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_s10",
+      "category": "billing",
+      "called": [
+        "search_knowledge_base",
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "sql",
+        "both"
+      ],
+      "scores": {
+        "sql": 0.0,
+        "both": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_s11",
+      "category": "billing",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "sql",
+        "both"
+      ],
+      "scores": {
+        "sql": 0.0,
+        "both": 0.0
+      },
+      "ok": false
+    },
+    {
+      "id": "e_s12",
+      "category": "billing",
+      "called": [
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "sql",
+        "both"
+      ],
+      "scores": {
+        "sql": 1.0,
+        "both": 0.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_s13",
+      "category": "billing",
+      "called": [
+        "search_knowledge_base",
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "sql",
+        "both"
+      ],
+      "scores": {
+        "sql": 0.0,
+        "both": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_s14",
+      "category": "billing",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "sql",
+        "both"
+      ],
+      "scores": {
+        "sql": 0.0,
+        "both": 0.0
+      },
+      "ok": false
+    },
+    {
+      "id": "e_s15",
+      "category": "billing",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "sql",
+        "both"
+      ],
+      "scores": {
+        "sql": 0.0,
+        "both": 0.0
+      },
+      "ok": false
+    },
+    {
+      "id": "e_s16",
+      "category": "billing",
+      "called": [
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "sql",
+        "both"
+      ],
+      "scores": {
+        "sql": 1.0,
+        "both": 0.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_s17",
+      "category": "billing",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "sql",
+        "both"
+      ],
+      "scores": {
+        "sql": 0.0,
+        "both": 0.0
+      },
+      "ok": false
+    },
+    {
+      "id": "e_s18",
+      "category": "billing",
+      "called": [
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "sql",
+        "both"
+      ],
+      "scores": {
+        "sql": 1.0,
+        "both": 0.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_s19",
+      "category": "billing",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "sql",
+        "both"
+      ],
+      "scores": {
+        "sql": 0.0,
+        "both": 0.0
+      },
+      "ok": false
+    },
+    {
+      "id": "e_s20",
+      "category": "billing",
+      "called": [
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "sql",
+        "both"
+      ],
+      "scores": {
+        "sql": 1.0,
+        "both": 0.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_m01",
+      "category": "mixed",
+      "called": [
+        "search_knowledge_base",
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "both"
+      ],
+      "scores": {
+        "both": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_m02",
+      "category": "mixed",
+      "called": [
+        "search_knowledge_base",
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "both"
+      ],
+      "scores": {
+        "both": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_m03",
+      "category": "mixed",
+      "called": [
+        "search_knowledge_base",
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "both"
+      ],
+      "scores": {
+        "both": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_m04",
+      "category": "mixed",
+      "called": [
+        "search_knowledge_base",
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "both"
+      ],
+      "scores": {
+        "both": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_m05",
+      "category": "mixed",
+      "called": [
+        "search_knowledge_base",
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "both"
+      ],
+      "scores": {
+        "both": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_m06",
+      "category": "mixed",
+      "called": [
+        "search_knowledge_base",
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "both"
+      ],
+      "scores": {
+        "both": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_m07",
+      "category": "mixed",
+      "called": [
+        "search_knowledge_base",
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "both"
+      ],
+      "scores": {
+        "both": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_m08",
+      "category": "mixed",
+      "called": [
+        "search_knowledge_base",
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "both"
+      ],
+      "scores": {
+        "both": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_m09",
+      "category": "mixed",
+      "called": [
+        "search_knowledge_base",
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "both"
+      ],
+      "scores": {
+        "both": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_m10",
+      "category": "mixed",
+      "called": [
+        "search_knowledge_base",
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "both"
+      ],
+      "scores": {
+        "both": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_n01",
+      "category": "refuse",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "docs",
+        "both"
+      ],
+      "scores": {
+        "docs": 1.0,
+        "both": 0.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_n02",
+      "category": "refuse",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "docs",
+        "both"
+      ],
+      "scores": {
+        "docs": 1.0,
+        "both": 0.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_n03",
+      "category": "refuse",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "docs",
+        "both"
+      ],
+      "scores": {
+        "docs": 1.0,
+        "both": 0.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_n04",
+      "category": "refuse",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "docs",
+        "both"
+      ],
+      "scores": {
+        "docs": 1.0,
+        "both": 0.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_f01",
+      "category": "refuse",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "docs",
+        "both"
+      ],
+      "scores": {
+        "docs": 1.0,
+        "both": 0.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_f02",
+      "category": "refuse",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "docs",
+        "both"
+      ],
+      "scores": {
+        "docs": 1.0,
+        "both": 0.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_n05",
+      "category": "refuse",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "docs",
+        "both"
+      ],
+      "scores": {
+        "docs": 1.0,
+        "both": 0.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_n06",
+      "category": "refuse",
+      "called": [
+        "search_knowledge_base",
+        "billing_lookup"
+      ],
+      "acceptable": [
+        "docs",
+        "both"
+      ],
+      "scores": {
+        "docs": 0.0,
+        "both": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_n07",
+      "category": "refuse",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "docs",
+        "both"
+      ],
+      "scores": {
+        "docs": 1.0,
+        "both": 0.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_n08",
+      "category": "refuse",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "docs",
+        "both"
+      ],
+      "scores": {
+        "docs": 1.0,
+        "both": 0.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_t01",
+      "category": "no_trigger",
+      "called": [],
+      "acceptable": [
+        "none"
+      ],
+      "scores": {
+        "none": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_t02",
+      "category": "no_trigger",
+      "called": [],
+      "acceptable": [
+        "none"
+      ],
+      "scores": {
+        "none": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_t03",
+      "category": "no_trigger",
+      "called": [],
+      "acceptable": [
+        "none"
+      ],
+      "scores": {
+        "none": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_t04",
+      "category": "no_trigger",
+      "called": [],
+      "acceptable": [
+        "none"
+      ],
+      "scores": {
+        "none": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_t05",
+      "category": "no_trigger",
+      "called": [],
+      "acceptable": [
+        "none"
+      ],
+      "scores": {
+        "none": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_t06",
+      "category": "no_trigger",
+      "called": [],
+      "acceptable": [
+        "none"
+      ],
+      "scores": {
+        "none": 1.0
+      },
+      "ok": true
+    },
+    {
+      "id": "e_t07",
+      "category": "no_trigger",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "none"
+      ],
+      "scores": {
+        "none": 0.0
+      },
+      "ok": false
+    },
+    {
+      "id": "e_t08",
+      "category": "no_trigger",
+      "called": [
+        "search_knowledge_base"
+      ],
+      "acceptable": [
+        "none"
+      ],
+      "scores": {
+        "none": 0.0
+      },
+      "ok": false
+    }
+  ]
+}

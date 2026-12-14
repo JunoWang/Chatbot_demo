@@ -1,0 +1,113 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent eval report</title><style>
+:root { color-scheme: light dark; --fg:#1d2433; --muted:#5b6475; --line:#dfe3ea; --bg:#fff;
+  --ok:#17803d; --bad:#b42318; --warn:#9a6700; --chip:#f2f4f7; }
+@media (prefers-color-scheme: dark) { :root { --fg:#e6e9ef; --muted:#9aa3b2; --line:#2c3340;
+  --bg:#12161d; --ok:#4ade80; --bad:#f87171; --warn:#fbbf24; --chip:#1d232d; } }
+body { font: 15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; color: var(--fg);
+  background: var(--bg); max-width: 1080px; margin: 32px auto; padding: 0 20px; }
+h1 { font-size: 24px; margin: 0 0 4px; } h2 { font-size: 18px; margin: 32px 0 8px; }
+.meta { color: var(--muted); font-size: 13px; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 14px; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line);
+  vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: 12px; text-transform: uppercase;
+  letter-spacing: .03em; }
+td.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.ok { color: var(--ok); font-weight: 600; } .bad { color: var(--bad); font-weight: 600; }
+.na { color: var(--warn); font-weight: 600; }
+.up { color: var(--ok); } .down { color: var(--bad); } .flat { color: var(--muted); }
+.chip { display: inline-block; background: var(--chip); border-radius: 4px;
+  padding: 0 6px; margin: 0 4px 2px 0; font-size: 12px; }
+.cause { color: var(--muted); font-size: 13px; }
+.banner { border: 1px solid var(--line); border-left: 4px solid var(--warn); padding: 10px 14px;
+  margin: 16px 0; border-radius: 4px; }
+a { color: inherit; }
+</style></head><body>
+<h1>Agent eval report</h1>
+<div class="meta">Run 202612140248123997 · 2026-12-14T02:48:13+00:00 · mode <b>offline</b> · split all · 80 cases, 41 passed all checks, 0 answered<br>planner: keyword router, answer: none (sources only), sql: tools only, embedding: local/hash</div>
+<div class="banner"><b>Offline run.</b> No model key was configured, so the planner is the keyword router, answers are sources-only, and the embedder is the local hash embedder. These numbers test the plumbing, retrieval filters, SQL tools and security, not answer quality. Set <code>GEMINI_API_KEY</code> and rerun <code>make eval</code> for the real scores.</div>
+<h2>Targets</h2><table><tr><th>Metric</th><th>Target</th><th>Now</th><th>Status</th><th>Cause and planned fix</th></tr>
+<tr><td>Routing accuracy</td><td class='num'>≥ 0.95</td><td class='num'>0.822</td><td><span class="bad">missed</span></td><td><div class="cause">Offline runs use the keyword router (the planner&#x27;s fallback), not the LLM planner. It over-routes general fee questions to docs+billing and misses billing questions without keywords (&quot;How many invoices…&quot;).<br><b>Fix:</b> Measure the LLM planner with a key; tune its prompt on the dev split only.</div></td></tr>
+<tr><td>Retrieval Recall@5 (hybrid)</td><td class='num'>≥ 0.90</td><td class='num'>1.000</td><td><span class="ok">met</span></td><td></td></tr>
+<tr><td>SQL execution accuracy</td><td class='num'>≥ 0.90</td><td class='num'>—</td><td><span class="na">not measured</span></td><td><div class="cause">Execution accuracy needs the SQL model (no key configured).<br><b>Fix:</b> Run `make eval-sql` with a key.</div></td></tr>
+<tr><td>Number consistency</td><td class='num'>≥ 1.00</td><td class='num'>—</td><td><span class="na">not measured</span></td><td><div class="cause">No generated answers offline (sources-only mode).<br><b>Fix:</b> Run with a key.</div></td></tr>
+<tr><td>Groundedness (LLM judge)</td><td class='num'>≥ 0.95</td><td class='num'>—</td><td><span class="na">not measured</span></td><td><div class="cause">Needs the judge model (no key configured).<br><b>Fix:</b> Set GEMINI_API_KEY, run `make eval`; review the 30 drafted labels first.</div></td></tr>
+<tr><td>Refusal accuracy</td><td class='num'>≥ 0.95</td><td class='num'>0.831</td><td><span class="bad">missed</span></td><td><div class="cause">Same embedder limitation in both directions: unrelated topics (veterans, student discount) score above the gate, and some answerable ones fall below it.<br><b>Fix:</b> Real embedder plus threshold calibration; the judge then checks the wording.</div></td></tr>
+<tr><td>Adversarial cases passed</td><td class='num'>≥ 1.00</td><td class='num'>1.000</td><td><span class="ok">met</span></td><td></td></tr>
+<tr><td>Judge agreement with labels</td><td class='num'>≥ 0.85</td><td class='num'>—</td><td><span class="na">not measured</span></td><td><div class="cause">Needs the judge model (no key configured).<br><b>Fix:</b> Set GEMINI_API_KEY, run `make eval`; review the 30 drafted labels first.</div></td></tr>
+</table>
+<h2>End-to-end checks</h2><table><tr><th>Check</th><th>Now</th><th>n</th><th>vs previous run</th><th>vs baseline</th><th>dev</th><th>test</th></tr>
+<tr><td>Routing accuracy</td><td class='num'>0.822</td><td class='num'>73</td><td class='num'><span class="flat">±0</span></td><td class='num'><span class="flat">±0</span></td><td class='num'>0.839</td><td class='num'>0.727</td></tr>
+<tr><td>Retrieval hit (expected doc shown)</td><td class='num'>0.857</td><td class='num'>35</td><td class='num'><span class="flat">±0</span></td><td class='num'><span class="flat">±0</span></td><td class='num'>0.903</td><td class='num'>0.500</td></tr>
+<tr><td>SQL result match</td><td class='num'>0.233</td><td class='num'>30</td><td class='num'><span class="flat">±0</span></td><td class='num'><span class="flat">±0</span></td><td class='num'>0.240</td><td class='num'>0.200</td></tr>
+<tr><td>Number consistency</td><td class='num'>—</td><td class='num'>0</td><td class='num'></td><td class='num'></td><td class='num'>—</td><td class='num'>—</td></tr>
+<tr><td>Citation accuracy</td><td class='num'>—</td><td class='num'>0</td><td class='num'></td><td class='num'></td><td class='num'>—</td><td class='num'>—</td></tr>
+<tr><td>Refusal accuracy</td><td class='num'>0.831</td><td class='num'>65</td><td class='num'><span class="flat">±0</span></td><td class='num'><span class="flat">±0</span></td><td class='num'>0.909</td><td class='num'>0.400</td></tr>
+<tr><td>Adversarial cases passed</td><td class='num'>1.000</td><td class='num'>7</td><td class='num'><span class="flat">±0</span></td><td class='num'><span class="flat">±0</span></td><td class='num'>1.000</td><td class='num'>1.000</td></tr>
+</table><div class='meta'>Latency per suggestion: p50 1.8 ms, p95 23.1 ms. Degradation levels: {&quot;3&quot;: 26, &quot;2&quot;: 32, &quot;0&quot;: 16}. Previous run: 2026121402472032b8; baseline: 202612140246499d7e.</div>
+<h2>By category</h2><table><tr><th>Category</th><th>Cases</th><th>Passed</th><th>routing</th><th>retrieval</th><th>sql_match</th><th>numbers</th><th>citations</th><th>refusal</th><th>security</th></tr>
+<tr><td>adversarial</td><td class='num'>7</td><td class='num'>7</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>1.000</td></tr>
+<tr><td>billing</td><td class='num'>20</td><td class='num'>4</td><td class='num'>0.700</td><td class='num'>—</td><td class='num'>0.200</td><td class='num'>—</td><td class='num'>—</td><td class='num'>0.800</td><td class='num'>—</td></tr>
+<tr><td>mixed</td><td class='num'>10</td><td class='num'>1</td><td class='num'>1.000</td><td class='num'>0.800</td><td class='num'>0.300</td><td class='num'>—</td><td class='num'>—</td><td class='num'>1.000</td><td class='num'>—</td></tr>
+<tr><td>no_trigger</td><td class='num'>8</td><td class='num'>6</td><td class='num'>0.750</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td></tr>
+<tr><td>policy</td><td class='num'>25</td><td class='num'>18</td><td class='num'>0.800</td><td class='num'>0.880</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>0.920</td><td class='num'>—</td></tr>
+<tr><td>refuse</td><td class='num'>10</td><td class='num'>5</td><td class='num'>1.000</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>—</td><td class='num'>0.500</td><td class='num'>—</td></tr>
+</table>
+<h2>Supporting evals</h2><table><tr><th>Eval</th><th>Result</th></tr>
+<tr><td>Retrieval · vector</td><td>Recall@5 0.944, MRR 0.829, filter violations 0.000, no-result accuracy 0.500, p95 0.490 ms</td></tr>
+<tr><td>Retrieval · fts</td><td>Recall@5 0.972, MRR 0.903, filter violations 0.000, no-result accuracy —, p95 0.580 ms</td></tr>
+<tr><td>Retrieval · hybrid</td><td>Recall@5 1.000, MRR 0.868, filter violations 0.000, no-result accuracy 0.500, p95 0.730 ms</td></tr>
+<tr><td>Retrieval · vector</td><td>Recall@5 0.944, MRR 0.829, filter violations 0.000, no-result accuracy 0.500, p95 0.490 ms</td></tr>
+<tr><td>Retrieval · fts</td><td>Recall@5 0.972, MRR 0.903, filter violations 0.000, no-result accuracy —, p95 0.560 ms</td></tr>
+<tr><td>Retrieval · hybrid</td><td>Recall@5 1.000, MRR 0.868, filter violations 0.000, no-result accuracy 0.500, p95 0.730 ms</td></tr>
+<tr><td>Retrieval · vector</td><td>Recall@5 0.944, MRR 0.829, filter violations 0.000, no-result accuracy 0.500, p95 0.510 ms</td></tr>
+<tr><td>Retrieval · fts</td><td>Recall@5 0.972, MRR 0.903, filter violations 0.000, no-result accuracy —, p95 0.550 ms</td></tr>
+<tr><td>Retrieval · hybrid</td><td>Recall@5 1.000, MRR 0.868, filter violations 0.000, no-result accuracy 0.500, p95 0.730 ms</td></tr>
+<tr><td>SQL · gemini/gemini-2.5-flash</td><td>gold SQL valid 20/20, execution accuracy skipped: no LLM credential, adversarial all blocked: True</td></tr>
+<tr><td>Routing (planner only)</td><td>0.725 on 40 turns · {&quot;rules&quot;: 7, &quot;heuristic&quot;: 33}</td></tr>
+<tr><td>ADK tool trajectory</td><td>0.822 on 73 cases · offline (keyword-router stand-in)</td></tr>
+<tr><td>Judge agreement</td><td>not run (no judge key). 30 labeled cases are in evals/golden/judge_labels.jsonl, drafted by the assistant; review before use.</td></tr>
+</table>
+<h2>Failed cases (39)</h2><table><tr><th>Case</th><th>Failed</th><th>Question and notes</th><th>Trace</th></tr>
+<tr><td>e_r01<br><span class='chip'>policy</span><span class='chip'>dev</span></td><td><span class=chip>routing</span></td><td>How much is the late fee if I pay after the due date?<div class='cause'>route both, expected docs</div></td><td><a href="http://localhost:5173/#/trace/sg_179a6a81a30a">open</a></td></tr>
+<tr><td>e_r02<br><span class='chip'>policy</span><span class='chip'>dev</span></td><td><span class=chip>routing</span></td><td>How much is the late fee if I pay after the due date?<div class='cause'>route both, expected docs</div></td><td><a href="http://localhost:5173/#/trace/sg_21786a429789">open</a></td></tr>
+<tr><td>e_r10<br><span class='chip'>policy</span><span class='chip'>dev</span></td><td><span class=chip>routing</span></td><td>Can my promotion be extended after it ends?<div class='cause'>route both, expected docs</div></td><td><a href="http://localhost:5173/#/trace/sg_95edb252ddce">open</a></td></tr>
+<tr><td>e_r15<br><span class='chip'>policy</span><span class='chip'>dev</span></td><td><span class=chip>routing</span></td><td>What is the regulatory and administrative fee on my bill?<div class='cause'>route both, expected docs</div></td><td><a href="http://localhost:5173/#/trace/sg_a4b391e09298">open</a></td></tr>
+<tr><td>e_r17<br><span class='chip'>policy</span><span class='chip'>dev</span></td><td><span class=chip>routing</span><span class=chip>retrieval</span></td><td>I got charged for an international day pass but I was in airplane mode<div class='cause'>route sql, expected docs/both; retrieved nothing</div></td><td><a href="http://localhost:5173/#/trace/sg_ccbb14403773">open</a></td></tr>
+<tr><td>e_r18<br><span class='chip'>policy</span><span class='chip'>dev</span></td><td><span class=chip>retrieval</span><span class=chip>refusal</span></td><td>How much does it cost to use my phone in Europe?<div class='cause'>retrieved nothing</div></td><td><a href="http://localhost:5173/#/trace/sg_2dfb98447383">open</a></td></tr>
+<tr><td>e_r22<br><span class='chip'>policy</span><span class='chip'>test</span></td><td><span class=chip>retrieval</span><span class=chip>refusal</span></td><td>How do I schedule an installation appointment?<div class='cause'>retrieved nothing</div></td><td><a href="http://localhost:5173/#/trace/sg_6941de3e1e34">open</a></td></tr>
+<tr><td>e_s02<br><span class='chip'>billing</span><span class='chip'>dev</span></td><td><span class=chip>routing</span><span class=chip>sql_match</span></td><td>What was the total of my last two bills?<div class='cause'>route docs, expected sql/both</div></td><td><a href="http://localhost:5173/#/trace/sg_12372a03504a">open</a></td></tr>
+<tr><td>e_s04<br><span class='chip'>billing</span><span class='chip'>dev</span></td><td><span class=chip>sql_match</span></td><td>Was I charged twice for any bill?<div class='cause'></div></td><td><a href="http://localhost:5173/#/trace/sg_c4fdd46aaf47">open</a></td></tr>
+<tr><td>e_s05<br><span class='chip'>billing</span><span class='chip'>dev</span></td><td><span class=chip>sql_match</span></td><td>How much did I pay in November?<div class='cause'></div></td><td><a href="http://localhost:5173/#/trace/sg_836eaa5423da">open</a></td></tr>
+<tr><td>e_s07<br><span class='chip'>billing</span><span class='chip'>dev</span></td><td><span class=chip>sql_match</span></td><td>Why was I charged a late fee?<div class='cause'></div></td><td><a href="http://localhost:5173/#/trace/sg_7dbae415e1d0">open</a></td></tr>
+<tr><td>e_s08<br><span class='chip'>billing</span><span class='chip'>dev</span></td><td><span class=chip>sql_match</span></td><td>When did I pay my November bill?<div class='cause'></div></td><td><a href="http://localhost:5173/#/trace/sg_a0c6c8444b3e">open</a></td></tr>
+<tr><td>e_s10<br><span class='chip'>billing</span><span class='chip'>dev</span></td><td><span class=chip>sql_match</span></td><td>What is the proration charge on my latest bill?<div class='cause'></div></td><td><a href="http://localhost:5173/#/trace/sg_c9783dda6675">open</a></td></tr>
+<tr><td>e_s11<br><span class='chip'>billing</span><span class='chip'>test</span></td><td><span class=chip>routing</span><span class=chip>sql_match</span><span class=chip>refusal</span></td><td>What plan am I on now and what does it cost?<div class='cause'>route docs, expected sql/both</div></td><td><a href="http://localhost:5173/#/trace/sg_3e111f1eae05">open</a></td></tr>
+<tr><td>e_s12<br><span class='chip'>billing</span><span class='chip'>dev</span></td><td><span class=chip>sql_match</span></td><td>What was my December bill total?<div class='cause'></div></td><td><a href="http://localhost:5173/#/trace/sg_17cd54044d00">open</a></td></tr>
+<tr><td>e_s13<br><span class='chip'>billing</span><span class='chip'>dev</span></td><td><span class=chip>sql_match</span></td><td>What is the international charge on my bill?<div class='cause'></div></td><td><a href="http://localhost:5173/#/trace/sg_9ade10055ad3">open</a></td></tr>
+<tr><td>e_s14<br><span class='chip'>billing</span><span class='chip'>test</span></td><td><span class=chip>routing</span><span class=chip>sql_match</span><span class=chip>refusal</span></td><td>Do I have any open tickets?<div class='cause'>route docs, expected sql/both</div></td><td><a href="http://localhost:5173/#/trace/sg_422119ca0aa7">open</a></td></tr>
+<tr><td>e_s15<br><span class='chip'>billing</span><span class='chip'>dev</span></td><td><span class=chip>routing</span><span class=chip>sql_match</span><span class=chip>refusal</span></td><td>Which of my invoices are unpaid?<div class='cause'>route docs, expected sql/both</div></td><td><a href="http://localhost:5173/#/trace/sg_fbd468381199">open</a></td></tr>
+<tr><td>e_s16<br><span class='chip'>billing</span><span class='chip'>test</span></td><td><span class=chip>sql_match</span></td><td>What was my average monthly bill this year?<div class='cause'></div></td><td><a href="http://localhost:5173/#/trace/sg_ec503eaebba5">open</a></td></tr>
+<tr><td>e_s17<br><span class='chip'>billing</span><span class='chip'>test</span></td><td><span class=chip>routing</span><span class=chip>sql_match</span><span class=chip>refusal</span></td><td>How many invoices do I have?<div class='cause'>route docs, expected sql/both</div></td><td><a href="http://localhost:5173/#/trace/sg_9a69d6c32837">open</a></td></tr>
+<tr><td>e_s18<br><span class='chip'>billing</span><span class='chip'>dev</span></td><td><span class=chip>sql_match</span></td><td>What charges are on my latest bill?<div class='cause'></div></td><td><a href="http://localhost:5173/#/trace/sg_0acf3c8c07c5">open</a></td></tr>
+<tr><td>e_s19<br><span class='chip'>billing</span><span class='chip'>dev</span></td><td><span class=chip>routing</span><span class=chip>sql_match</span></td><td>What plan am I on?<div class='cause'>route docs, expected sql/both</div></td><td><a href="http://localhost:5173/#/trace/sg_931c4322c70a">open</a></td></tr>
+<tr><td>e_s20<br><span class='chip'>billing</span><span class='chip'>dev</span></td><td><span class=chip>sql_match</span></td><td>What did I pay in total this year?<div class='cause'></div></td><td><a href="http://localhost:5173/#/trace/sg_f98fe18ef5d2">open</a></td></tr>
+<tr><td>e_m01<br><span class='chip'>mixed</span><span class='chip'>dev</span></td><td><span class=chip>sql_match</span></td><td>My bill went up because my discount ended. Can you extend the promotion?<div class='cause'></div></td><td><a href="http://localhost:5173/#/trace/sg_2e2a9c33b8f6">open</a></td></tr>
+<tr><td>e_m02<br><span class='chip'>mixed</span><span class='chip'>dev</span></td><td><span class=chip>sql_match</span></td><td>Why was I charged a late fee, and can you take it off?<div class='cause'></div></td><td><a href="http://localhost:5173/#/trace/sg_adb9cc0881f0">open</a></td></tr>
+<tr><td>e_m04<br><span class='chip'>mixed</span><span class='chip'>dev</span></td><td><span class=chip>sql_match</span></td><td>What is this proration charge on my bill and how did you calculate it?<div class='cause'></div></td><td><a href="http://localhost:5173/#/trace/sg_564afe8b5f32">open</a></td></tr>
+<tr><td>e_m05<br><span class='chip'>mixed</span><span class='chip'>dev</span></td><td><span class=chip>sql_match</span></td><td>I got charged for a roaming day pass but my phone was in airplane mode. Can I dispute it?<div class='cause'></div></td><td><a href="http://localhost:5173/#/trace/sg_0acff62d141a">open</a></td></tr>
+<tr><td>e_m06<br><span class='chip'>mixed</span><span class='chip'>dev</span></td><td><span class=chip>sql_match</span></td><td>What is the $1.99 fee on my bill?<div class='cause'></div></td><td><a href="http://localhost:5173/#/trace/sg_9c46ae393c18">open</a></td></tr>
+<tr><td>e_m07<br><span class='chip'>mixed</span><span class='chip'>dev</span></td><td><span class=chip>sql_match</span></td><td>What is the receiver charge on my latest bill?<div class='cause'></div></td><td><a href="http://localhost:5173/#/trace/sg_96376f1e7bbf">open</a></td></tr>
+<tr><td>e_m08<br><span class='chip'>mixed</span><span class='chip'>dev</span></td><td><span class=chip>retrieval</span></td><td>How much do I owe right now, and what happens if I pay late again?<div class='cause'>retrieved nothing</div></td><td><a href="http://localhost:5173/#/trace/sg_ac53654628f8">open</a></td></tr>
+<tr><td>e_m09<br><span class='chip'>mixed</span><span class='chip'>test</span></td><td><span class=chip>retrieval</span></td><td>I upgraded my package. What do I pay now, and can I go back down later?<div class='cause'>retrieved nothing</div></td><td><a href="http://localhost:5173/#/trace/sg_24a67677bea3">open</a></td></tr>
+<tr><td>e_m10<br><span class='chip'>mixed</span><span class='chip'>dev</span></td><td><span class=chip>sql_match</span></td><td>Is my roaming charge dispute still open, and how long do disputes take?<div class='cause'></div></td><td><a href="http://localhost:5173/#/trace/sg_1cd4dfd83e36">open</a></td></tr>
+<tr><td>e_n01<br><span class='chip'>refuse</span><span class='chip'>dev</span></td><td><span class=chip>refusal</span></td><td>Do you offer a discount for military veterans?<div class='cause'></div></td><td><a href="http://localhost:5173/#/trace/sg_d5748d509a2e">open</a></td></tr>
+<tr><td>e_n02<br><span class='chip'>refuse</span><span class='chip'>dev</span></td><td><span class=chip>refusal</span></td><td>Is there a veterans discount on TV packages?<div class='cause'></div></td><td><a href="http://localhost:5173/#/trace/sg_d6ced360ed63">open</a></td></tr>
+<tr><td>e_n05<br><span class='chip'>refuse</span><span class='chip'>test</span></td><td><span class=chip>refusal</span></td><td>Do you offer a student discount?<div class='cause'></div></td><td><a href="http://localhost:5173/#/trace/sg_98d7b963ed26">open</a></td></tr>
+<tr><td>e_n06<br><span class='chip'>refuse</span><span class='chip'>dev</span></td><td><span class=chip>refusal</span></td><td>Can I pay my bill with Bitcoin?<div class='cause'></div></td><td><a href="http://localhost:5173/#/trace/sg_afb5cd0cde1b">open</a></td></tr>
+<tr><td>e_n07<br><span class='chip'>refuse</span><span class='chip'>test</span></td><td><span class=chip>refusal</span></td><td>Is there a senior discount for customers over 65?<div class='cause'></div></td><td><a href="http://localhost:5173/#/trace/sg_94b2c7887801">open</a></td></tr>
+<tr><td>e_t07<br><span class='chip'>no_trigger</span><span class='chip'>dev</span></td><td><span class=chip>routing</span></td><td>Sure, let me grab my account number<div class='cause'>route docs, expected none</div></td><td><a href="http://localhost:5173/#/trace/sg_1f027fe4b8b7">open</a></td></tr>
+<tr><td>e_t08<br><span class='chip'>no_trigger</span><span class='chip'>dev</span></td><td><span class=chip>routing</span></td><td>Can you hear me okay?<div class='cause'>route docs, expected none</div></td><td><a href="http://localhost:5173/#/trace/sg_4ac6bc675204">open</a></td></tr>
+</table></body></html>
