@@ -1,4 +1,4 @@
-.PHONY: install db migrate up down api test test-unit lint fmt seed deploy
+.PHONY: install db migrate ingest up down api test test-unit lint fmt seed deploy
 export PYTHONPATH := $(CURDIR)/backend
 
 COMPOSE = docker compose -f infra/docker-compose.yml
@@ -38,6 +38,10 @@ migrate:
 
 seed: migrate
 	uv run python -m app.db.seed
+	uv run python -m app.ingestion.run data/docs/
+
+ingest:
+	uv run python -m app.ingestion.run data/docs/
 
 deploy:
 	infra/deploy.sh

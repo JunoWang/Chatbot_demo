@@ -36,6 +36,8 @@ def model_for(role: Role | Literal["embedding"]) -> str:
 def has_credentials(model: str) -> bool:
     """True if the env holds a credential for the provider of `model`."""
     _load_dotenv_into_environ()
+    if model.startswith("local/"):
+        return True
     for prefix, keys in _CREDENTIAL_ENV.items():
         if model.startswith(prefix):
             return any(os.environ.get(k) for k in keys)
@@ -78,10 +80,19 @@ async def complete(
     )
 
 
+EMBED_STATS = {"calls": 0, "texts": 0}
+
+
 async def embed(texts: list[str], *, task: str = "RETRIEVAL_DOCUMENT") -> list[list[float]]:
     """Batch-embed texts with the configured embedding model and dimension."""
     _load_dotenv_into_environ()
     s = get_settings()
+    EMBED_STATS["calls"] += 1
+    EMBED_STATS["texts"] += len(texts)
+    if s.model_embedding.startswith("local/"):
+        from app.llm.local_embed import embed_one
+
+        return [embed_one(t, s.embedding_dim) for t in texts]
     extra: dict[str, Any] = {}
     if s.model_embedding.startswith(("gemini/", "vertex_ai/")):
         extra["task_type"] = task
