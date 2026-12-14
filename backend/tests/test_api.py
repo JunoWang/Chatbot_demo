@@ -245,7 +245,7 @@ def test_reconnect_replays_missed_events(server, client):
     sse = SSEReader(server, conv, _token(client), last_event_id=1)
     sse.start()
     sse.wait_for("suggestion.done")
-    ids = [e["id"] for e in sse.events]
+    ids = [e["id"] for e in sse.events if "id" in e]  # pings carry no id
     assert ids == sorted(ids) and ids[0] == 2  # replay starts after Last-Event-ID
     sse.stop = True
 
