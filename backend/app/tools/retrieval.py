@@ -105,7 +105,11 @@ async def embed_query(text: str) -> list[float]:
     key = (get_settings().model_embedding, text)
     hit = _CACHE.get(key)
     now = time.monotonic()
+    from app.observability import tracing
+
     if hit and now - hit[0] < CACHE_TTL_S:
+        with tracing.tracer().start_as_current_span("embed") as sp:
+            sp.set_attribute("cache_hit", True)
         return hit[1]
     import asyncio
 
@@ -114,11 +118,10 @@ async def embed_query(text: str) -> list[float]:
     br = resilience.breaker("embedding")
     if not br.allow():
         raise RuntimeError("embedding circuit open")
-    from app.observability import tracing
-
     try:
         with tracing.tracer().start_as_current_span("embed") as sp:
             sp.set_attribute("model", get_settings().model_embedding)
+            sp.set_attribute("cache_hit", False)
             vec = (
                 await asyncio.wait_for(
                     llm.embed([text], task="RETRIEVAL_QUERY"),
