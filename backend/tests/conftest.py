@@ -65,9 +65,9 @@ def pytest_collection_modifyitems(config, items):
             item.add_marker(skip_db)
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture
 def app_test_db():
-    """A separate empty, migrated app database for ingestion tests."""
+    """A separate empty, migrated app database, recreated for every test that uses it."""
     if not DB_UP:
         pytest.skip("local Postgres not running")
     return fresh_app_db("app_test")

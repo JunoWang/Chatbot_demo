@@ -92,7 +92,10 @@ async def ingest_document(
     stats.chunks_reused += sum(1 for c in chunks if c.searchable and c.content_hash in reuse)
     new_vec = {c.content_hash: v for c, v in zip(need, vecs, strict=True)}
 
-    version = (cur[1] + 1) if cur else 1
+    # Next version across all statuses: a retired doc that comes back must not reuse v1.
+    version = conn.execute(
+        "SELECT coalesce(max(version), 0) + 1 FROM documents WHERE doc_id = %s", (doc.doc_id,)
+    ).fetchone()[0]
     with conn.transaction():
         if cur:
             conn.execute("UPDATE documents SET status = 'superseded' WHERE id = %s", (cur[0],))
@@ -161,7 +164,16 @@ async def ingest_dir(
     cfg = cfg or ChunkConfig()
     stats = Stats()
     docs_dir = docs_dir.resolve()
-    docs = [d for p in sorted(docs_dir.rglob("*.md")) if (d := load_document(p, docs_dir))]
+    docs = []
+    unreadable: list[str] = []  # files that exist but failed to parse
+    for p in sorted(docs_dir.rglob("*.md")):
+        try:
+            if d := load_document(p, docs_dir):
+                docs.append(d)
+        except Exception as e:  # one bad file must not stop the run
+            doc_id = str(p.relative_to(docs_dir).with_suffix("")).replace("\\", "/")
+            unreadable.append(doc_id)
+            stats.errors.append(f"{doc_id}: {e!r}")
     with psycopg.connect(conninfo or get_settings().app_database_url, autocommit=True) as conn:
         register_vector(conn)
         for doc in docs:
@@ -169,7 +181,9 @@ async def ingest_dir(
                 await ingest_document(conn, doc, cfg, stats)
             except Exception as e:  # keep going; report at the end
                 stats.errors.append(f"{doc.doc_id}: {e!r}")
-        present = [d.doc_id for d in docs]
+        # A file that failed to parse is still present: keep its live version searchable
+        # instead of retiring it because of a typo.
+        present = [d.doc_id for d in docs] + unreadable
         with conn.transaction():
             gone = conn.execute(
                 "UPDATE documents SET status = 'retired' WHERE status = 'active' "
