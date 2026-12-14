@@ -1,4 +1,4 @@
-.PHONY: install db migrate ingest eval-retrieval eval-sql up down api test test-unit lint fmt seed deploy
+.PHONY: install db migrate ingest eval-retrieval eval-sql eval-routing adk-web up down api test test-unit lint fmt seed deploy
 export PYTHONPATH := $(CURDIR)/backend
 
 COMPOSE = docker compose -f infra/docker-compose.yml
@@ -40,6 +40,12 @@ seed: migrate
 	uv run python -m app.db.seed
 	uv run python -m app.ingestion.run data/docs/
 	uv run python -m app.tools.sql_examples
+
+adk-web:
+	uv run adk web backend/adk_agents --port 8090
+
+eval-routing:
+	uv run python evals/routing_eval.py
 
 eval-sql:
 	uv run python evals/sql_eval.py

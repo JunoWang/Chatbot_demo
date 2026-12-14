@@ -1,0 +1,340 @@
+{
+  "accuracy": 0.725,
+  "n": 40,
+  "planner_sources": {
+    "rules": 7,
+    "heuristic": 33
+  },
+  "confusion": {
+    "both->both": 7,
+    "both->sql": 1,
+    "docs->both": 4,
+    "docs->docs": 14,
+    "none->none": 7,
+    "sql->both": 4,
+    "sql->docs": 2,
+    "sql->sql": 1
+  },
+  "rows": [
+    {
+      "id": "p01",
+      "text": "Hi there",
+      "route": "none",
+      "predicted": "none",
+      "source": "rules",
+      "ok": true
+    },
+    {
+      "id": "p02",
+      "text": "Thanks so much!",
+      "route": "none",
+      "predicted": "none",
+      "source": "rules",
+      "ok": true
+    },
+    {
+      "id": "p03",
+      "text": "Okay",
+      "route": "none",
+      "predicted": "none",
+      "source": "rules",
+      "ok": true
+    },
+    {
+      "id": "p04",
+      "text": "Yeah, one second",
+      "route": "none",
+      "predicted": "none",
+      "source": "rules",
+      "ok": true
+    },
+    {
+      "id": "p05",
+      "text": "Good morning",
+      "route": "none",
+      "predicted": "none",
+      "source": "rules",
+      "ok": true
+    },
+    {
+      "id": "p06",
+      "text": "Alright, that's all, bye",
+      "route": "none",
+      "predicted": "none",
+      "source": "rules",
+      "ok": true
+    },
+    {
+      "id": "p07",
+      "text": "Why did my bill go up this month?",
+      "route": "both",
+      "predicted": "both",
+      "source": "heuristic",
+      "ok": true
+    },
+    {
+      "id": "p08",
+      "text": "My bill is higher than last month and I don't know why",
+      "route": "both",
+      "predicted": "both",
+      "source": "heuristic",
+      "ok": true
+    },
+    {
+      "id": "p09",
+      "text": "I think I was charged twice for November",
+      "route": "both",
+      "predicted": "both",
+      "source": "heuristic",
+      "ok": true
+    },
+    {
+      "id": "p10",
+      "text": "Why do I have a late fee on my bill?",
+      "route": "both",
+      "predicted": "both",
+      "source": "heuristic",
+      "ok": true
+    },
+    {
+      "id": "p11",
+      "text": "What's this proration charge on my bill?",
+      "route": "both",
+      "predicted": "both",
+      "source": "heuristic",
+      "ok": true
+    },
+    {
+      "id": "p12",
+      "text": "I got charged ten dollars for roaming but I never used my phone abroad",
+      "route": "both",
+      "predicted": "sql",
+      "source": "heuristic",
+      "ok": false
+    },
+    {
+      "id": "p13",
+      "text": "When does my discount end?",
+      "route": "both",
+      "predicted": "both",
+      "source": "heuristic",
+      "ok": true
+    },
+    {
+      "id": "p14",
+      "text": "How much do I owe right now?",
+      "route": "sql",
+      "predicted": "both",
+      "source": "heuristic",
+      "ok": false
+    },
+    {
+      "id": "p15",
+      "text": "What was the total of my last bill?",
+      "route": "sql",
+      "predicted": "sql",
+      "source": "heuristic",
+      "ok": true
+    },
+    {
+      "id": "p16",
+      "text": "Which card did I use for my last payment?",
+      "route": "sql",
+      "predicted": "both",
+      "source": "heuristic",
+      "ok": false
+    },
+    {
+      "id": "p17",
+      "text": "Did my payment go through last week?",
+      "route": "sql",
+      "predicted": "both",
+      "source": "heuristic",
+      "ok": false
+    },
+    {
+      "id": "p18",
+      "text": "What plan am I on right now?",
+      "route": "sql",
+      "predicted": "docs",
+      "source": "heuristic",
+      "ok": false
+    },
+    {
+      "id": "p19",
+      "text": "How much is the late fee if I pay after the due date?",
+      "route": "docs",
+      "predicted": "both",
+      "source": "heuristic",
+      "ok": false
+    },
+    {
+      "id": "p20",
+      "text": "Is there an early termination fee if I cancel?",
+      "route": "docs",
+      "predicted": "docs",
+      "source": "heuristic",
+      "ok": true
+    },
+    {
+      "id": "p21",
+      "text": "How do I activate my new phone?",
+      "route": "docs",
+      "predicted": "docs",
+      "source": "heuristic",
+      "ok": true
+    },
+    {
+      "id": "p22",
+      "text": "My TV keeps saying searching for satellite signal",
+      "route": "docs",
+      "predicted": "docs",
+      "source": "heuristic",
+      "ok": true
+    },
+    {
+      "id": "p23",
+      "text": "Can I return a phone I bought last week?",
+      "route": "docs",
+      "predicted": "docs",
+      "source": "heuristic",
+      "ok": true
+    },
+    {
+      "id": "p24",
+      "text": "What channels come with Plus 200?",
+      "route": "docs",
+      "predicted": "docs",
+      "source": "heuristic",
+      "ok": true
+    },
+    {
+      "id": "p25",
+      "text": "Do you have a military discount?",
+      "route": "docs",
+      "predicted": "docs",
+      "source": "heuristic",
+      "ok": true
+    },
+    {
+      "id": "p26",
+      "text": "How do I transfer my number to another carrier?",
+      "route": "docs",
+      "predicted": "docs",
+      "source": "heuristic",
+      "ok": true
+    },
+    {
+      "id": "p27",
+      "text": "Can I pause my service while I'm traveling?",
+      "route": "docs",
+      "predicted": "docs",
+      "source": "heuristic",
+      "ok": true
+    },
+    {
+      "id": "p28",
+      "text": "What happens if my AutoPay payment fails?",
+      "route": "docs",
+      "predicted": "both",
+      "source": "heuristic",
+      "ok": false
+    },
+    {
+      "id": "p29",
+      "text": "How long does a refund take to show up on my card?",
+      "route": "docs",
+      "predicted": "both",
+      "source": "heuristic",
+      "ok": false
+    },
+    {
+      "id": "p30",
+      "text": "Can you waive the late fee?",
+      "route": "docs",
+      "predicted": "docs",
+      "source": "heuristic",
+      "ok": true
+    },
+    {
+      "id": "p31",
+      "text": "What's the difference between Unlimited and Unlimited Plus?",
+      "route": "docs",
+      "predicted": "docs",
+      "source": "heuristic",
+      "ok": true
+    },
+    {
+      "id": "p32",
+      "text": "I'm moving next month, can I take my dish with me?",
+      "route": "docs",
+      "predicted": "docs",
+      "source": "heuristic",
+      "ok": true
+    },
+    {
+      "id": "p33",
+      "text": "My calls keep dropping",
+      "route": "docs",
+      "predicted": "docs",
+      "source": "heuristic",
+      "ok": true
+    },
+    {
+      "id": "p34",
+      "text": "Do I have any open tickets with you?",
+      "route": "sql",
+      "predicted": "docs",
+      "source": "heuristic",
+      "ok": false
+    },
+    {
+      "id": "p35",
+      "text": "I paid my bill twice by accident, can I get my money back?",
+      "route": "both",
+      "predicted": "both",
+      "source": "heuristic",
+      "ok": true
+    },
+    {
+      "id": "p36",
+      "text": "Can I get a refund for the movie I rented by mistake?",
+      "route": "docs",
+      "predicted": "both",
+      "source": "heuristic",
+      "ok": false
+    },
+    {
+      "id": "p37",
+      "text": "How much was I charged in total this year?",
+      "route": "sql",
+      "predicted": "both",
+      "source": "heuristic",
+      "ok": false
+    },
+    {
+      "id": "p38",
+      "text": "Is there a fee to pay by phone?",
+      "route": "docs",
+      "predicted": "docs",
+      "source": "heuristic",
+      "ok": true
+    },
+    {
+      "id": "p39",
+      "text": "I want to cancel my service",
+      "route": "docs",
+      "predicted": "docs",
+      "source": "heuristic",
+      "ok": true
+    },
+    {
+      "id": "p40",
+      "text": "Hmm, I see",
+      "route": "none",
+      "predicted": "none",
+      "source": "rules",
+      "ok": true
+    }
+  ]
+}

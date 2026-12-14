@@ -1,0 +1,40 @@
+{"id": "p01", "text": "Hi there", "route": "none"}
+{"id": "p02", "text": "Thanks so much!", "route": "none"}
+{"id": "p03", "text": "Okay", "route": "none"}
+{"id": "p04", "text": "Yeah, one second", "route": "none"}
+{"id": "p05", "text": "Good morning", "route": "none"}
+{"id": "p06", "text": "Alright, that's all, bye", "route": "none"}
+{"id": "p07", "text": "Why did my bill go up this month?", "route": "both"}
+{"id": "p08", "text": "My bill is higher than last month and I don't know why", "route": "both"}
+{"id": "p09", "text": "I think I was charged twice for November", "route": "both"}
+{"id": "p10", "text": "Why do I have a late fee on my bill?", "route": "both"}
+{"id": "p11", "text": "What's this proration charge on my bill?", "route": "both"}
+{"id": "p12", "text": "I got charged ten dollars for roaming but I never used my phone abroad", "route": "both"}
+{"id": "p13", "text": "When does my discount end?", "route": "both"}
+{"id": "p14", "text": "How much do I owe right now?", "route": "sql"}
+{"id": "p15", "text": "What was the total of my last bill?", "route": "sql"}
+{"id": "p16", "text": "Which card did I use for my last payment?", "route": "sql"}
+{"id": "p17", "text": "Did my payment go through last week?", "route": "sql"}
+{"id": "p18", "text": "What plan am I on right now?", "route": "sql"}
+{"id": "p19", "text": "How much is the late fee if I pay after the due date?", "route": "docs"}
+{"id": "p20", "text": "Is there an early termination fee if I cancel?", "route": "docs"}
+{"id": "p21", "text": "How do I activate my new phone?", "route": "docs"}
+{"id": "p22", "text": "My TV keeps saying searching for satellite signal", "route": "docs"}
+{"id": "p23", "text": "Can I return a phone I bought last week?", "route": "docs"}
+{"id": "p24", "text": "What channels come with Plus 200?", "route": "docs"}
+{"id": "p25", "text": "Do you have a military discount?", "route": "docs"}
+{"id": "p26", "text": "How do I transfer my number to another carrier?", "route": "docs"}
+{"id": "p27", "text": "Can I pause my service while I'm traveling?", "route": "docs"}
+{"id": "p28", "text": "What happens if my AutoPay payment fails?", "route": "docs"}
+{"id": "p29", "text": "How long does a refund take to show up on my card?", "route": "docs"}
+{"id": "p30", "text": "Can you waive the late fee?", "route": "docs"}
+{"id": "p31", "text": "What's the difference between Unlimited and Unlimited Plus?", "route": "docs"}
+{"id": "p32", "text": "I'm moving next month, can I take my dish with me?", "route": "docs"}
+{"id": "p33", "text": "My calls keep dropping", "route": "docs"}
+{"id": "p34", "text": "Do I have any open tickets with you?", "route": "sql"}
+{"id": "p35", "text": "I paid my bill twice by accident, can I get my money back?", "route": "both"}
+{"id": "p36", "text": "Can I get a refund for the movie I rented by mistake?", "route": "docs"}
+{"id": "p37", "text": "How much was I charged in total this year?", "route": "sql"}
+{"id": "p38", "text": "Is there a fee to pay by phone?", "route": "docs"}
+{"id": "p39", "text": "I want to cancel my service", "route": "docs"}
+{"id": "p40", "text": "Hmm, I see", "route": "none"}

@@ -80,6 +80,16 @@ async def complete(
     )
 
 
+def usage_of(resp: Any) -> dict:
+    """Token usage and model of a completion response, tolerant of missing fields."""
+    u = getattr(resp, "usage", None)
+    return {
+        "model": getattr(resp, "model", None),
+        "prompt_tokens": getattr(u, "prompt_tokens", None) if u else None,
+        "completion_tokens": getattr(u, "completion_tokens", None) if u else None,
+    }
+
+
 EMBED_STATS = {"calls": 0, "texts": 0}
 
 
