@@ -1,4 +1,4 @@
-.PHONY: install db migrate ingest eval-retrieval up down api test test-unit lint fmt seed deploy
+.PHONY: install db migrate ingest eval-retrieval eval-sql up down api test test-unit lint fmt seed deploy
 export PYTHONPATH := $(CURDIR)/backend
 
 COMPOSE = docker compose -f infra/docker-compose.yml
@@ -39,6 +39,10 @@ migrate:
 seed: migrate
 	uv run python -m app.db.seed
 	uv run python -m app.ingestion.run data/docs/
+	uv run python -m app.tools.sql_examples
+
+eval-sql:
+	uv run python evals/sql_eval.py
 
 eval-retrieval:
 	uv run python evals/retrieval_eval.py --compare

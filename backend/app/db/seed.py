@@ -388,6 +388,13 @@ def load(conninfo: str, data: Data | None = None) -> dict[str, int]:
     data = data or generate()
     counts: dict[str, int] = {}
     with psycopg.connect(conninfo) as conn:
+        from app.config import get_settings
+
+        conn.execute(
+            "INSERT INTO scope_secret (id, secret) VALUES (1, %s) "
+            "ON CONFLICT (id) DO UPDATE SET secret = EXCLUDED.secret",
+            (get_settings().scope_secret,),
+        )
         conn.execute("TRUNCATE " + ", ".join(TABLE_ORDER) + " CASCADE")
         for t in TABLE_ORDER:
             rows = getattr(data, t)

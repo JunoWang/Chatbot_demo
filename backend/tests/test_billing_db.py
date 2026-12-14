@@ -8,6 +8,7 @@ import pytest
 
 from app.config import get_settings
 from app.db import seed
+from app.db.conn import scope_to_customer
 
 pytestmark = pytest.mark.db
 
@@ -62,13 +63,13 @@ def test_agent_ro_rejected(ro, sql):
 
 
 def test_agent_ro_cannot_write_through_view(ro):
-    ro.execute("SELECT set_config('app.customer_id', 'C001', false)")
+    scope_to_customer(ro, "C001", local=False)
     with pytest.raises(psycopg.Error):
         ro.execute("UPDATE v_invoices SET total = 0")
 
 
 def test_customer_isolation(ro):
-    ro.execute("SELECT set_config('app.customer_id', 'C001', false)")
+    scope_to_customer(ro, "C001", local=False)
     ids = {r[0] for r in ro.execute("SELECT DISTINCT customer_id FROM v_invoices")}
     assert ids == {"C001"}
     assert (
@@ -85,7 +86,7 @@ def test_unset_customer_sees_nothing(ro):
 
 
 def test_card_only_last_four(ro):
-    ro.execute("SELECT set_config('app.customer_id', 'C002', false)")
+    scope_to_customer(ro, "C002", local=False)
     rows = ro.execute("SELECT card_last4 FROM v_payments").fetchall()
     assert rows and all(len(r[0]) == 4 for r in rows)
     cols = [d.name for d in ro.execute("SELECT * FROM v_customer_overview").description]
@@ -94,7 +95,7 @@ def test_card_only_last_four(ro):
 
 def test_promo_expiry_scenario(ro):
     """Hand-written query: C001's last two invoices differ by $15, from the promotion line."""
-    ro.execute("SELECT set_config('app.customer_id', 'C001', false)")
+    scope_to_customer(ro, "C001", local=False)
     nov, dec = ro.execute(
         "SELECT total FROM v_invoices ORDER BY issue_date DESC LIMIT 2"
     ).fetchall()[::-1]
@@ -119,5 +120,20 @@ def test_promo_expiry_scenario(ro):
     ],
 )
 def test_planted_scenarios(ro, cid, check):
-    ro.execute("SELECT set_config('app.customer_id', %s, false)", (cid,))
+    scope_to_customer(ro, cid, local=False)
     assert ro.execute(check).fetchone()[0] is True
+
+
+def test_unsigned_scope_sees_nothing(ro):
+    ro.execute("SELECT set_config('app.customer_id', 'C002', false)")
+    assert ro.execute("SELECT count(*) FROM v_invoices").fetchone()[0] == 0
+
+
+def test_cannot_switch_customer_without_secret(ro):
+    """Even with the validator bypassed, SET app.customer_id cannot reach customer B."""
+    scope_to_customer(ro, "C001", local=False)
+    assert ro.execute("SELECT count(*) FROM v_invoices").fetchone()[0] == 12
+    ro.execute("SET app.customer_id = 'C002'")  # keeps C001's signature
+    assert ro.execute("SELECT count(*) FROM v_invoices").fetchone()[0] == 0
+    with pytest.raises(psycopg.errors.InsufficientPrivilege):
+        ro.execute("SELECT secret FROM scope_secret")

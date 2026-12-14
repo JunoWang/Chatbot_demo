@@ -41,6 +41,20 @@ def app_conn() -> Iterator[psycopg.Connection]:
         yield conn
 
 
+def customer_sig(customer_id: str) -> str:
+    import hashlib
+
+    secret = get_settings().scope_secret
+    return hashlib.sha256(f"{secret}:{customer_id}:{secret}".encode()).hexdigest()
+
+
+def scope_to_customer(conn: psycopg.Connection, customer_id: str, local: bool = True) -> None:
+    conn.execute(
+        "SELECT set_config('app.customer_id', %s, %s), set_config('app.customer_sig', %s, %s)",
+        (customer_id, local, customer_sig(customer_id), local),
+    )
+
+
 @contextmanager
 def customer_session(customer_id: str, timeout_ms: int = 3000) -> Iterator[psycopg.Connection]:
     """A read-only transaction as `agent_ro` scoped to one customer.
@@ -49,6 +63,6 @@ def customer_session(customer_id: str, timeout_ms: int = 3000) -> Iterator[psyco
     """
     with billing_ro_pool().connection() as conn, conn.transaction():
         conn.execute("SET TRANSACTION READ ONLY")
-        conn.execute("SELECT set_config('app.customer_id', %s, true)", (customer_id,))
+        scope_to_customer(conn, customer_id)
         conn.execute("SELECT set_config('statement_timeout', %s, true)", (str(timeout_ms),))
         yield conn

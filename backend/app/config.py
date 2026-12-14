@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     app_database_url: str = "postgresql://postgres:postgres@localhost:5433/app"
     # Read-only agent login for billing views. Empty -> derived from billing_database_url.
     agent_ro_database_url: str = ""
+    # Signs the per-session customer scope (see billing migration). Set a real secret in prod.
+    scope_secret: str = "dev-only-change-me"
 
     @property
     def agent_ro_url(self) -> str:

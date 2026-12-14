@@ -1,9 +1,15 @@
 """Billing schema: base tables, whitelisted views, read-only role, row-level security.
 
 The agent connects as `agent_ro`, which can SELECT the v_* views and nothing else.
-Every view is a security_barrier view filtered by the session variable
-`app.customer_id`, so a session scoped to customer A cannot see customer B.
-RLS on the base tables applies the same rule to any other non-owner role.
+Every view is a security_barrier view filtered by app_current_customer(), so a session
+scoped to customer A cannot see customer B. RLS on the base tables applies the same rule
+to any other non-owner role.
+
+Scoping is signed: the server sets app.customer_id AND app.customer_sig =
+sha256(secret:customer_id:secret). app_current_customer() (SECURITY DEFINER) returns the
+customer id only if the signature matches the secret in scope_secret, which agent_ro
+cannot read. So even SQL that bypasses the validator and runs `SET app.customer_id = ...`
+cannot switch to another customer.
 """
 
 from alembic import op
@@ -31,8 +37,26 @@ VIEWS = [
     "v_recent_tickets",
 ]
 
-# NULL when unset -> matches no rows.
-CUR = "NULLIF(current_setting('app.customer_id', true), '')"
+# NULL when unset or unsigned -> matches no rows.
+CUR = "app_current_customer()"
+
+SCOPE = """
+CREATE TABLE scope_secret (
+    id      int PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+    secret  text NOT NULL
+);
+
+CREATE FUNCTION app_current_customer() RETURNS text
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+    SELECT CASE
+        WHEN current_setting('app.customer_sig', true) = encode(sha256(convert_to(
+                 s.secret || ':' || current_setting('app.customer_id', true) || ':' || s.secret,
+                 'UTF8')), 'hex')
+        THEN NULLIF(current_setting('app.customer_id', true), '')
+    END
+    FROM scope_secret s WHERE s.id = 1
+$$;
+"""
 
 SCHEMA = f"""
 CREATE TABLE plans (
@@ -183,10 +207,13 @@ END $$;
 REVOKE ALL ON SCHEMA public FROM PUBLIC;
 GRANT USAGE ON SCHEMA public TO agent_ro;
 REVOKE ALL ON ALL TABLES IN SCHEMA public FROM agent_ro;
+REVOKE ALL ON FUNCTION app_current_customer() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION app_current_customer() TO agent_ro;
 """
 
 
 def upgrade() -> None:
+    op.execute(SCOPE)
     op.execute(SCHEMA)
     op.execute(ROLE)
     for v in VIEWS:
@@ -204,3 +231,5 @@ def downgrade() -> None:
         op.execute(f"DROP VIEW IF EXISTS {v}")
     for t in reversed(TABLES):
         op.execute(f"DROP TABLE IF EXISTS {t} CASCADE")
+    op.execute("DROP FUNCTION IF EXISTS app_current_customer()")
+    op.execute("DROP TABLE IF EXISTS scope_secret")
