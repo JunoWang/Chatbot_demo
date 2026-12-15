@@ -45,7 +45,8 @@ def check(name: str) -> None:
 @dataclass
 class CircuitBreaker:
     """Opens for `open_s` when the error rate over the last `window_s` exceeds `threshold`
-    (with at least `min_calls` calls). After that one trial call is let through."""
+    (with at least `min_calls` calls). After that it is half-open: one trial call is let
+    through; success closes the breaker, failure opens it for another `open_s`."""
 
     name: str
     window_s: float = 30.0
@@ -54,6 +55,7 @@ class CircuitBreaker:
     open_s: float = 30.0
     calls: deque = field(default_factory=deque)  # (time, ok)
     opened_at: float | None = None
+    trial_at: float | None = None  # half-open trial in flight since
 
     def _trim(self, now: float) -> None:
         while self.calls and now - self.calls[0][0] > self.window_s:
@@ -62,14 +64,28 @@ class CircuitBreaker:
     def allow(self) -> bool:
         if self.opened_at is None:
             return True
-        if time.monotonic() - self.opened_at >= self.open_s:
-            self.opened_at = None  # half-open: let a trial call through
-            self.calls.clear()
-            return True
-        return False
+        now = time.monotonic()
+        if now - self.opened_at < self.open_s:
+            return False
+        # Half-open: one trial at a time. A trial that never reports back (cancelled)
+        # stops blocking after open_s.
+        if self.trial_at is not None and now - self.trial_at < self.open_s:
+            return False
+        self.trial_at = now
+        return True
 
     def record(self, ok: bool) -> None:
         now = time.monotonic()
+        if self.opened_at is not None:
+            if now - self.opened_at < self.open_s:
+                return  # a call that started before the breaker opened
+            self.trial_at = None
+            if ok:  # trial succeeded: close with a clean window
+                self.opened_at = None
+                self.calls.clear()
+            else:  # trial failed: open again
+                self.opened_at = now
+            return
         self.calls.append((now, ok))
         self._trim(now)
         fails = sum(1 for _, o in self.calls if not o)

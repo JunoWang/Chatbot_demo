@@ -35,9 +35,11 @@ export function useStream(conv: string | null) {
 
     const handlers: Record<string, (d: any) => void> = {
       overview: (d) => setOverview(d.overview),
-      progress: (d) => setProgress(d.stage === "idle" ? null : d.stage),
+      // A turn-level error ("timed out", "unavailable") lasts until the next turn starts.
+      progress: (d) => { setProgress(d.stage === "idle" ? null : d.stage); if (d.stage === "planning") setError(null); },
       "suggestion.delta": (d) => {
         setProgress(null);
+        setError(null);
         setCards((cs) => {
           const i = cs.findIndex((c) => c.id === d.suggestion_id);
           if (i < 0) return [{ id: d.suggestion_id, text: d.text, status: "streaming" }, ...cs];
@@ -48,6 +50,7 @@ export function useStream(conv: string | null) {
       },
       "suggestion.done": (d: SuggestionDone) => {
         setProgress(null);
+        setError(null);
         setCards((cs) => {
           const card: Card = { id: d.suggestion_id, text: d.answer ?? "", status: "done", done: d };
           const i = cs.findIndex((c) => c.id === d.suggestion_id);

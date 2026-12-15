@@ -33,6 +33,10 @@ from app.tools import retrieval, sql_tool
 
 CONTEXT_BUDGET_TOKENS = 5000
 PASSAGE_BUDGET_TOKENS = 2500
+# The pipeline stops calling models this long before the turn deadline, leaving time to
+# return the sources-only result; and won't start a model call with less than this left.
+DEADLINE_MARGIN_S = 0.5
+MIN_GENERATE_S = 0.5
 IDK = (
     "I don't know based on the knowledge base. No policy covers this; check with a "
     "supervisor before promising anything."
@@ -317,15 +321,26 @@ async def generate(
     sql: sql_tool.SQLResult | None,
     steps: list[Step],
     feedback: str | None = None,
+    deadline: float | None = None,
 ) -> dict:
+    """`deadline` (time.perf_counter() value): the model calls, retry and backup included,
+    must finish by then so the turn can still fall back to sources inside its deadline."""
     from app.config import get_settings
 
+    timeout = get_settings().timeout_generate_s
+    budget = timeout * 2
+    if deadline is not None:
+        budget = min(budget, deadline - time.perf_counter())
+        if budget < MIN_GENERATE_S:
+            raise llm.LLMUnavailable("out of time for this turn")
+        timeout = min(timeout, budget)
     with _Timer(steps, "generate" if feedback is None else "regenerate") as st:
         resp = await llm.complete(
             "answer",
             build_messages(ctx, question, passages, sql, feedback),
             response_format={"type": "json_object"},
-            timeout=get_settings().timeout_generate_s,
+            timeout=timeout,
+            budget=budget,
         )
         call = llm.LAST_CALL.get() or {}
         st.detail.update(
@@ -425,7 +440,10 @@ async def _run_turn(
     trace_id: str,
     suggestion_id: str,
 ) -> TurnResult:
+    from app.config import get_settings
+
     t_start = time.perf_counter()
+    deadline = t_start + get_settings().turn_deadline_s - DEADLINE_MARGIN_S
     steps: list[Step] = []
     res = TurnResult(suggestion_id=suggestion_id, trace_id=trace_id, plan={}, need_suggestion=False)
 
@@ -496,23 +514,26 @@ async def _run_turn(
 
     llm_records.set_context(retrieved=[[p.chunk_id, round(p.score, 4)] for p in passages])
     try:
-        out = await generate(ctx, question, passages, sql, steps)
+        out = await generate(ctx, question, passages, sql, steps, deadline=deadline)
         with _Timer(steps, "validate"):
             v = validate_answer(
                 out["answer"], out["citations"], passages, _sql_values(sql), ctx.brand
             )
         if not v.ok:
-            out = await generate(ctx, question, passages, sql, steps, feedback="; ".join(v.errors))
+            out = await generate(
+                ctx, question, passages, sql, steps, feedback="; ".join(v.errors), deadline=deadline
+            )
             with _Timer(steps, "validate"):
                 v = validate_answer(
                     out["answer"], out["citations"], passages, _sql_values(sql), ctx.brand
                 )
     except Exception as e:
-        reason = (
-            "all models unavailable"
-            if isinstance(e, llm.LLMUnavailable)
-            else f"generation failed: {type(e).__name__}"
-        )
+        if isinstance(e, llm.LLMUnavailable):
+            reason = (
+                "out of time for this turn" if "out of time" in str(e) else "all models unavailable"
+            )
+        else:
+            reason = f"generation failed: {type(e).__name__}"
         return _sources_only(
             res, steps, t_start, reason, level=3 if inputs_degraded else 2, notes=notes
         )

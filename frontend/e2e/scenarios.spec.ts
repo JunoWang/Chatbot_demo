@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { login, sidebar, watchStream } from "./helpers";
+import { login, say, sidebar, startCall, watchStream } from "./helpers";
 
 async function play(page: import("@playwright/test").Page, title: string) {
   await page.locator("select").nth(1).selectOption({ label: title });
@@ -82,6 +82,29 @@ test("05 outage: primary model down, the backup model answers", async ({ page })
   } finally {
     await page.request.post("/api/admin/faults", {
       data: { primary_model_down: false },
+      headers: { Authorization: `Bearer ${await page.evaluate(() => sessionStorage.getItem("token"))}` },
+    });
+  }
+});
+
+test("05b outage: all models down, the sidebar shows the passages and says no answer", async ({ page }) => {
+  await sidebar(page).getByRole("button", { name: /Fault injection/i }).click();
+  const toggle = page.getByLabel("All models down");
+  await toggle.click();
+  await expect(toggle).toBeChecked();
+  try {
+    await startCall(page, "C006");
+    await say(page, "What is the late fee policy?");
+    const card = cards(page).filter({ hasText: /Sources only/ }).first();
+    await expect(card).toBeVisible({ timeout: 30_000 });
+    await expect(card.getByText(/no answer generated/)).toBeVisible();
+    await expect(card.getByText(/all models unavailable/)).toBeVisible();
+    const passages = card.getByLabel("retrieved passages");
+    await expect(passages).toBeVisible();
+    expect((await passages.textContent())!.length).toBeGreaterThan(100); // passage text, not just titles
+  } finally {
+    await page.request.post("/api/admin/faults", {
+      data: { all_models_down: false },
       headers: { Authorization: `Bearer ${await page.evaluate(() => sessionStorage.getItem("token"))}` },
     });
   }

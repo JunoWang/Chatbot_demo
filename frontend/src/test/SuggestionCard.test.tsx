@@ -70,6 +70,29 @@ describe("SuggestionCard", () => {
     expect(screen.getByText(/Validation warning: amount \$9 not found/)).toBeTruthy();
   });
 
+  it("all models down: shows the retrieved passages and the billing table, says no answer", () => {
+    const d = done({
+      answer: null, confidence: "low", degradation_level: 2, degradation_reason: "all models unavailable",
+      citations: full.citations.filter((c) => c.type === "doc"),
+    });
+    render(<SuggestionCard card={{ id: "sg_1", text: "", status: "done", done: d }} />);
+    expect(screen.getByText(/Sources only — no answer generated/)).toBeTruthy();
+    expect(screen.getByText(/all models unavailable/)).toBeTruthy();
+    // The passage text is visible without clicking, and so is the billing table.
+    const passages = screen.getByLabelText("retrieved passages");
+    expect(passages.textContent).toContain("Promotions › Promotions > When a promotion ends");
+    expect(passages.textContent).toContain("the bill goes up");
+    expect(screen.getByRole("table").textContent).toContain("51.99");
+  });
+
+  it("backup model: the answer is shown and marked", () => {
+    render(<SuggestionCard card={{ id: "sg_1", text: full.answer!, status: "done",
+      done: done({ degradation_level: 1, degradation_reason: "backup model gemini/flash-lite", model_version: "gemini/flash-lite" }) }} />);
+    expect(screen.getByText(/Backup model \(backup model gemini\/flash-lite\)/)).toBeTruthy();
+    expect(screen.getByText(full.answer!)).toBeTruthy();
+    expect(screen.queryByLabelText("retrieved passages")).toBeNull();
+  });
+
   it("shows a retracted card struck through without feedback", () => {
     render(<SuggestionCard card={{ id: "sg_1", text: "Half an answer", status: "retracted" }} />);
     expect(screen.getByText(/retracted/)).toBeTruthy();

@@ -105,6 +105,20 @@ describe("useStream", () => {
     expect(result.current.error).toMatch(/unavailable/);
   });
 
+  it("clears a turn's error when the next turn starts or a suggestion arrives", () => {
+    const { result } = renderHook(() => useStream("cv_1"));
+    const es = FakeEventSource.last;
+    act(() => es.emit("error", { code: "deadline", message: "Assist timed out for this turn" }, 1));
+    expect(result.current.error).toMatch(/timed out/);
+    act(() => es.emit("progress", { stage: "sql" }, 2));
+    expect(result.current.error).toMatch(/timed out/); // a later stage of the same turn keeps it
+    act(() => es.emit("progress", { stage: "planning" }, 3));
+    expect(result.current.error).toBeNull();
+    act(() => es.emit("error", { code: "unavailable", message: "Assist unavailable for this turn" }, 4));
+    act(() => es.emit("suggestion.done", done({ suggestion_id: "sg_9" }), 5));
+    expect(result.current.error).toBeNull();
+  });
+
   it("starts clean for a new conversation", () => {
     const { result, rerender } = renderHook(({ c }) => useStream(c), { initialProps: { c: "cv_1" } });
     act(() => FakeEventSource.last.emit("suggestion.delta", { suggestion_id: "sg_1", text: "A" }, 9));

@@ -10,7 +10,9 @@ const LEVEL: Record<number, string> = {
 export default function SuggestionCard({ card }: { card: Card }) {
   const d = card.done;
   const [open, setOpen] = useState<Citation | null>(null);
-  const [showSql, setShowSql] = useState(false);
+  // Sources-only (no answer generated): the material itself is the suggestion, so show it.
+  const sourcesOnly = !!d && !d.answer && (d.degradation_level ?? 0) >= 2;
+  const [showSql, setShowSql] = useState(sourcesOnly);
   const [debug, setDebug] = useState(false);
   const [fb, setFb] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
@@ -56,7 +58,17 @@ export default function SuggestionCard({ card }: { card: Card }) {
         <p className={`leading-relaxed ${card.status === "streaming" ? "streaming" : ""} ${card.status === "retracted" ? "line-through" : ""}`}>{card.text}</p>
       ) : null}
 
-      {d && d.citations.length > 0 && (
+      {sourcesOnly && d!.citations.some((c) => c.type === "doc") && (
+        <div className="space-y-1" aria-label="retrieved passages">
+          {d!.citations.filter((c) => c.type === "doc").map((c) => (
+            <div key={c.marker} className="rounded border bg-slate-50 p-2 text-xs">
+              <div className="font-medium">[{c.marker}] {c.title} › {c.section_path}</div>
+              <div className="whitespace-pre-wrap line-clamp-4">{c.text}</div>
+            </div>
+          ))}
+        </div>
+      )}
+      {d && d.citations.length > 0 && !sourcesOnly && (
         <div className="flex flex-wrap gap-1">
           {d.citations.map((c) => (
             <button key={c.marker} onClick={() => (c.type === "sql" ? setShowSql(true) : setOpen(open?.marker === c.marker ? null : c))}
