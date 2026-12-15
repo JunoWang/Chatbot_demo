@@ -1,6 +1,6 @@
 """LLM judge: groundedness (per claim) and answer correctness.
 
-The judge model (MODEL_JUDGE, default gemini-2.5-pro) is stronger than the answer model it
+The judge model (MODEL_JUDGE, default gemini-3.5-flash) is at least as strong as the answer model it
 grades. It splits the answer into claims and labels each one supported / unsupported /
 contradicted against the sources shown to the answer model. groundedness = supported /
 claims. correct = the answer addresses the question and gets its facts right.

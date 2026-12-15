@@ -184,6 +184,19 @@ def test_redaction_formats(raw, placeholder):
 
 
 @pytest.mark.parametrize(
+    "text",
+    [
+        "trace_id=e76fe18c86bbeff85042dd1234567890",  # hex id with a 10-digit run
+        "span_id=0a8c4d5552013344",
+        "latency_ms=226.47891601081938",  # float fraction, 14 digits
+        "latency_ms=5.5552013344",
+    ],
+)
+def test_redaction_leaves_ids_and_timings_alone(text):
+    assert redact(text) == text
+
+
+@pytest.mark.parametrize(
     "safe",
     [
         "Your bill is $1,234.56, up 12.5% since 2026-11-01",
@@ -317,6 +330,8 @@ def test_token_prices_match_the_most_specific_model():
     assert _price("gemini/gemini-2.5-flash-lite") == (0.10, 0.40)
     assert _price("gemini/gemini-2.5-flash") == (0.30, 2.50)
     assert _price("vertex_ai/gemini-2.5-pro") == (1.25, 10.00)
+    assert _price("gemini/gemini-3.5-flash-lite") == (0.30, 2.50)
+    assert _price("gemini/gemini-3.5-flash") == (1.50, 9.00)
     assert _price("local/hash") is None and _price(None) is None
 
 

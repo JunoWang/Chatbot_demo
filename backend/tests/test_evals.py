@@ -463,3 +463,9 @@ def test_every_gold_sql_runs_and_has_values():
     for c in e2e.load():
         if "gold_sql" in c:
             assert e2e.gold_values(c), c["id"]
+
+
+def test_card_check_ignores_float_timings():
+    assert not e2e.CARD.search('"latency_ms": 226.47891601081938')
+    assert e2e.CARD.search("card 4111 1111 1111 1111.")
+    assert e2e.CARD.search('"x": "4111111111111111"')

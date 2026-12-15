@@ -5,7 +5,7 @@ key is set), p95 latency, and cost per suggestion from token counts. The planner
 models stay fixed so only the answer model varies.
 
 python evals/compare_models.py                                   # default candidates
-python evals/compare_models.py --models gemini/gemini-2.5-flash vertex_ai/gemini-2.5-pro
+python evals/compare_models.py --models gemini/gemini-3.5-flash-lite gemini/gemini-3.5-flash
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "backend"))
 sys.path.insert(0, str(REPO))
 OUT = REPO / "evals" / "reports" / "model_comparison.json"
-DEFAULT = ["gemini/gemini-2.5-flash-lite", "gemini/gemini-2.5-flash", "gemini/gemini-2.5-pro"]
+DEFAULT = ["gemini/gemini-3.5-flash-lite", "gemini/gemini-3.5-flash"]
 
 
 def cost_per_suggestion(rows: list[dict]) -> float | None:

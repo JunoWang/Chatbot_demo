@@ -31,15 +31,15 @@ class Settings(BaseSettings):
         host = u.netloc.rsplit("@", 1)[-1]
         return urlunsplit(u._replace(netloc=f"agent_ro:agent_ro@{host}"))
 
-    model_planner: str = "gemini/gemini-2.5-flash-lite"
-    model_answer: str = "gemini/gemini-2.5-flash"
-    model_sql: str = "gemini/gemini-2.5-flash"
-    model_judge: str = "gemini/gemini-2.5-pro"
+    model_planner: str = "gemini/gemini-3.5-flash-lite"
+    model_answer: str = "gemini/gemini-3.5-flash"
+    model_sql: str = "gemini/gemini-3.5-flash"
+    model_judge: str = "gemini/gemini-3.5-flash"
     # Backups (component 8): used after one retry on timeout / 429 / 5xx, or when the
     # primary's circuit breaker is open. Empty = no backup for that role.
-    model_planner_backup: str = "gemini/gemini-2.5-flash"
-    model_answer_backup: str = "gemini/gemini-2.5-flash-lite"
-    model_sql_backup: str = "gemini/gemini-2.5-flash-lite"
+    model_planner_backup: str = "gemini/gemini-3.5-flash"
+    model_answer_backup: str = "gemini/gemini-3.5-flash-lite"
+    model_sql_backup: str = "gemini/gemini-3.5-flash-lite"
     model_judge_backup: str = ""
     model_embedding: str = "gemini/gemini-embedding-001"
     embedding_dim: int = 768

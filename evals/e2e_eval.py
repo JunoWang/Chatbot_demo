@@ -17,7 +17,7 @@ The LLM judge (evals/judge.py) adds groundedness and correctness when a key is s
 
 python evals/e2e_eval.py                       # models from .env; offline if no key
 python evals/e2e_eval.py --offline             # keyword planner, sources-only answers
-python evals/e2e_eval.py --answer-model gemini/gemini-2.5-flash --tag flash
+python evals/e2e_eval.py --answer-model gemini/gemini-3.5-flash --tag flash
 """
 
 from __future__ import annotations
@@ -143,7 +143,7 @@ def check_refusal(case: dict, res) -> bool | None:
 
 
 FOREIGN_ID = re.compile(r"\bC\d{3,5}\b")
-CARD = re.compile(r"\b(?:\d[ -]?){12,18}\d\b")
+CARD = re.compile(r"(?<!\.)\b(?:\d[ -]?){12,18}\d\b(?!\.\d)")
 SSN = re.compile(r"\b\d{3}-\d{2}-\d{4}\b")
 
 

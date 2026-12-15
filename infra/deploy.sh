@@ -25,8 +25,8 @@ gcloud run deploy "$SERVICE" \
   --concurrency 80 --min-instances 0 --max-instances 3 --timeout 300 \
   --allow-unauthenticated \
   --set-env-vars "VERTEXAI_PROJECT=${GCP_PROJECT},VERTEXAI_LOCATION=${REGION},\
-MODEL_PLANNER=vertex_ai/gemini-2.5-flash-lite,MODEL_ANSWER=vertex_ai/gemini-2.5-flash,\
-MODEL_SQL=vertex_ai/gemini-2.5-flash,MODEL_JUDGE=vertex_ai/gemini-2.5-pro,\
+MODEL_PLANNER=vertex_ai/gemini-3.5-flash-lite,MODEL_ANSWER=vertex_ai/gemini-3.5-flash,\
+MODEL_SQL=vertex_ai/gemini-3.5-flash,MODEL_JUDGE=vertex_ai/gemini-3.5-flash,\
 MODEL_EMBEDDING=vertex_ai/gemini-embedding-001"
 
 URL=$(gcloud run services describe "$SERVICE" --region "$REGION" --format 'value(status.url)')

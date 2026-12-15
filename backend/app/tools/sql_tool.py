@@ -355,7 +355,9 @@ async def text_to_sql(
             raw_sql, explanation = _parse(resp.choices[0].message.content)
         except Exception as e:
             history.append(
-                Attempt("", f"generation failed: {e}", "db", (time.perf_counter() - t0) * 1000)
+                Attempt(
+                    "", f"generation failed: {e}", "db", round((time.perf_counter() - t0) * 1000, 1)
+                )
             )
             break
         try:
@@ -368,7 +370,7 @@ async def text_to_sql(
                 sp.set_attribute("rows", len(rows))
         except SQLValidationError as e:
             history.append(
-                Attempt(raw_sql, str(e), "validation", (time.perf_counter() - t0) * 1000)
+                Attempt(raw_sql, str(e), "validation", round((time.perf_counter() - t0) * 1000, 1))
             )
             _security_log(
                 actor,
@@ -383,12 +385,17 @@ async def text_to_sql(
         except Exception as e:
             kind = _classify(e)
             history.append(
-                Attempt(raw_sql, str(e).splitlines()[0], kind, (time.perf_counter() - t0) * 1000)
+                Attempt(
+                    raw_sql,
+                    str(e).splitlines()[0],
+                    kind,
+                    round((time.perf_counter() - t0) * 1000, 1),
+                )
             )
             if kind in ("syntax", "column") and attempt_no < max_retries:
                 continue
             break
-        history.append(Attempt(v.sql, None, None, (time.perf_counter() - t0) * 1000))
+        history.append(Attempt(v.sql, None, None, round((time.perf_counter() - t0) * 1000, 1)))
         _security_log(
             actor,
             customer_id,
