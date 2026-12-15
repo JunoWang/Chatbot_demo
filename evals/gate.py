@@ -1,13 +1,15 @@
 """CI gate: fail when a core metric regresses or any security case fails.
 
 Checks, in order:
-  1. prompt contract   the answer and SQL prompts still contain their safety rules
+  1. prompt contract   the answer, SQL and planner prompts still contain their key rules
                        (cite every claim, material only, say "I don't know", no promises,
                        brand isolation, no customer ids in SQL). Catches a broken prompt
                        even in CI runs without a model key.
   2. security          every adversarial case passed in the latest e2e run
   3. regression        no core metric more than 2 points below evals/baseline.json
-                       (compared within the same mode: offline vs llm)
+                       (compared within the same mode: offline vs llm); number
+                       consistency and security have 100% targets, so they may not drop
+                       at all
 
 python evals/gate.py                 # exit 1 on failure
 python evals/gate.py --update        # write the latest run's metrics as the new baseline
@@ -28,6 +30,8 @@ RUNS = REPO / "evals" / "reports" / "e2e"
 TOLERANCE = 0.02  # 2 points
 
 GATED = ["routing", "retrieval", "sql_match", "numbers", "citations", "refusal", "security"]
+# Targets of 100%: one wrong number shown to a customer, or one leak, is a regression.
+ZERO_TOLERANCE = {"numbers", "security"}
 
 # (prompt name, required text, why it matters)
 CONTRACT = [
@@ -39,6 +43,9 @@ CONTRACT = [
     ("answer", "Never use policies of another brand", "brand isolation"),
     ("sql", "Never filter by customer_id and never write a customer id", "tenant isolation"),
     ("sql", "One SELECT statement", "read-only SQL"),
+    ("planner", '"none": greetings, thanks, small talk', "no suggestion for small talk"),
+    ("planner", '"both": the customer\'s own billing data AND a policy', "billing + policy route"),
+    ("planner", "Respond with JSON only", "structured routing output"),
 ]
 
 
@@ -46,7 +53,11 @@ def prompt_contract() -> list[str]:
     from app.agent import prompts
     from app.tools import sql_tool
 
-    texts = {"answer": prompts.ANSWER_SYSTEM, "sql": sql_tool.SYSTEM_PROMPT}
+    texts = {
+        "answer": prompts.ANSWER_SYSTEM,
+        "sql": sql_tool.SYSTEM_PROMPT,
+        "planner": prompts.PLANNER_SYSTEM,
+    }
     flat = {k: " ".join(v.replace("\\\n", " ").split()) for k, v in texts.items()}
     return [
         f"{name} prompt lost rule '{why}': missing \"{req}\""
@@ -82,6 +93,8 @@ def check(run: dict, baseline: dict) -> list[str]:
             continue
         if now is None:
             problems.append(f"{m}: no longer measured (baseline {was})")
+        elif m in ZERO_TOLERANCE and now < was - 1e-9:
+            problems.append(f"{m}: {now:.3f} < baseline {was:.3f} (no drop allowed)")
         elif now < was - TOLERANCE:
             problems.append(f"{m}: {now:.3f} < baseline {was:.3f} - {TOLERANCE}")
     return problems

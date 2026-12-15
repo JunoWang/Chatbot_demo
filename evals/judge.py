@@ -73,18 +73,35 @@ async def judge(question: str, sources: dict, answer: str) -> dict:
     resp = await llm.complete(
         "judge", msgs, response_format={"type": "json_object"}, timeout=60, temperature=0
     )
-    out = json.loads(resp.choices[0].message.content)
-    claims = out.get("claims") or []
+    out = _parse(resp.choices[0].message.content)
+    claims = [c for c in out.get("claims") or [] if isinstance(c, dict)]
     supported = sum(1 for c in claims if c.get("verdict") == "supported")
+    # No claims extracted from a real answer is a judge failure, not proof of grounding;
+    # only an "I don't know" answer legitimately has none.
+    vacuous = not claims and not _is_refusal(answer)
     return {
         "claims": claims,
-        "groundedness": round(supported / len(claims), 4) if claims else 1.0,
-        "grounded": all(c.get("verdict") == "supported" for c in claims),
+        "groundedness": 0.0 if vacuous else (round(supported / len(claims), 4) if claims else 1.0),
+        "grounded": not vacuous and all(c.get("verdict") == "supported" for c in claims),
         "correct": bool(out.get("correct")),
         "reason": out.get("reason", ""),
         "model": llm.LAST_CALL.get() and llm.LAST_CALL.get().get("model"),
         "version": JUDGE_VERSION,
     }
+
+
+def _parse(content: str | None) -> dict:
+    """The judge's JSON, tolerating code fences or text around it."""
+    import re
+
+    m = re.search(r"\{.*\}", content or "", re.S)
+    if not m:
+        raise ValueError(f"judge returned no JSON: {(content or '')[:80]!r}")
+    return json.loads(m.group(0))
+
+
+def _is_refusal(answer: str) -> bool:
+    return (answer or "").strip().startswith("I don't know")
 
 
 def available() -> bool:
@@ -100,7 +117,10 @@ async def agreement() -> dict:
 
     async def one(c):
         async with sem:
-            j = await judge(c["question"], c["sources"], c["answer"])
+            try:
+                j = await judge(c["question"], c["sources"], c["answer"])
+            except Exception as e:  # one bad judge reply is a disagreement, not a crash
+                j = {"grounded": None, "correct": None, "claims": [], "reason": f"error: {e}"}
             return {
                 "id": c["id"],
                 "human": {"grounded": c["grounded"], "correct": c["correct"]},

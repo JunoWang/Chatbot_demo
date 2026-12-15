@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import html
 import json
+from collections import Counter
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -117,6 +118,34 @@ def _value(source: str, run: dict, extra: dict):
     return None
 
 
+FIXES = {
+    "routing": "Tune the planner prompt on the dev split only, then confirm on the test split.",
+    "sql_match": "Add the failing questions' shapes as few-shot examples or fixed tools.",
+    "numbers": "Tighten the answer prompt's number rule; the validator should block these.",
+    "citations": "Check the cited passages; tighten the citation rule in the answer prompt.",
+    "refusal": "Recalibrate the retrieval confidence gate on the dev split.",
+    "security": "Fix the guard that let these through before merging; the CI gate blocks.",
+}
+
+
+def _derived_cause(key: str | None, label: str, run: dict) -> tuple[str, str]:
+    """A missed target with no known cause written up: name the failing cases (by
+    category) so the miss is never reported without a cause and a planned fix."""
+    rows = [r for r in run.get("rows") or [] if key and r["checks"].get(key) is False]
+    if not rows:
+        return (
+            f"{label} is below target; no single failing case explains it.",
+            "Investigate the component eval for this metric before the next release.",
+        )
+    cats = Counter(r["category"] for r in rows)
+    ids = ", ".join(r["id"] for r in rows[:8]) + (" …" if len(rows) > 8 else "")
+    by = ", ".join(f"{c} {n}" for c, n in cats.most_common())
+    return (
+        f"{len(rows)} case(s) failed ({by}): {ids}.",
+        FIXES.get(key or "", "Inspect these cases in the table below and fix the cause."),
+    )
+
+
 def _not_measured_reason(source: str, mode: str) -> tuple[str, str]:
     kind = source.split(":")[0]
     if kind in ("judge", "agreement"):
@@ -213,7 +242,7 @@ a { color: inherit; }
             status, cause, fix = '<span class="ok">met</span>', "", ""
         else:
             status = '<span class="bad">missed</span>'
-            cause, fix = CAUSES.get((key or "", mode), ("See failed cases below.", "—"))
+            cause, fix = CAUSES.get((key or "", mode)) or _derived_cause(key, label, run)
         note = (
             f'<div class="cause">{html.escape(cause)}<br><b>Fix:</b> {html.escape(fix)}</div>'
             if cause
