@@ -42,7 +42,7 @@ export default function SuggestionCard({ card }: { card: Card }) {
   const startEdit = () => { setEdited(card.text); setEditing(true); };
 
   return (
-    <div className={`rounded-lg bg-white border-2 ${border} p-3 text-sm space-y-2`}>
+    <div data-suggestion-id={card.id} className={`rounded-lg bg-white border-2 ${border} p-3 text-sm space-y-2`}>
       <div className="flex items-center gap-2 text-[11px] text-slate-500">
         {d?.ad_hoc && <span className="px-1.5 rounded bg-violet-100 text-violet-800">rep question</span>}
         {d && <span className="px-1.5 rounded bg-slate-100">{d.plan.route === "both" ? "billing + policy" : d.plan.route === "sql" ? "billing" : "policy"}</span>}

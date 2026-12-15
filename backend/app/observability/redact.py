@@ -11,6 +11,10 @@ _PATTERNS: list[tuple[re.Pattern, str]] = [
     (re.compile(r"\b(?:\d[ -]?){12,18}\d\b"), "[CARD]"),
     (re.compile(r"\b\d{3}-\d{2}-\d{4}\b"), "[SSN]"),
     (re.compile(r"(?<!\d)(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]?\d{3}[ .-]?\d{4}(?!\d)"), "[PHONE]"),
+    # Credentials: the SSE stream takes its login token in the query string, so access
+    # logs would otherwise carry it; also bearer headers and API keys.
+    (re.compile(r"(?i)\b(token|access_token|api_key|key)=[^&\s\"']+"), r"\1=[REDACTED]"),
+    (re.compile(r"(?i)\bBearer\s+[\w.~+/=-]+"), "Bearer [REDACTED]"),
 ]
 
 

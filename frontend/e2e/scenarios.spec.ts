@@ -13,8 +13,11 @@ test.beforeEach(async ({ page }) => { await login(page); });
 test("01 billing dispute: streamed answer citing billing data and policy", async ({ page }) => {
   const seen = await watchStream(page);
   await play(page, "Billing dispute: bill went up $15");
-  const card = cards(page).filter({ hasText: "✓ Use" }).first();
-  await expect(card).toBeVisible({ timeout: 30_000 });
+  const first = cards(page).filter({ hasText: "✓ Use" }).first();
+  await expect(first).toBeVisible({ timeout: 30_000 });
+  // Pin this card: the script keeps playing, and newer cards are added above it.
+  const sid = await first.getAttribute("data-suggestion-id");
+  const card = sidebar(page).locator(`[data-suggestion-id="${sid}"]`);
   // The answer arrived as a stream: several chunks, spread out, before the final event.
   const doneAt = seen.find((e) => e.type === "suggestion.done")!.t;
   const deltas = seen.filter((e) => e.type === "suggestion.delta" && e.t <= doneAt).map((e) => e.t);
@@ -26,6 +29,12 @@ test("01 billing dispute: streamed answer citing billing data and policy", async
   await expect(card.locator("table")).toContainText("total");
   await expect(card.locator("pre")).toContainText("SELECT");
   await expect(sidebar(page).getByText("Boost Mobile")).toBeVisible();
+  // The debug drawer reads the stored trace: steps, model and the LLM call records.
+  await card.getByRole("button", { name: "debug" }).click();
+  const drawer = card.getByLabel("debug drawer");
+  await expect(drawer.getByText(/from stored trace/)).toBeVisible({ timeout: 10_000 });
+  await expect(drawer).toContainText("generate");
+  await expect(card.getByLabel("llm calls")).toContainText("plan");
   // feedback, then end the call and confirm an edited summary
   await card.getByRole("button", { name: "✓ Use" }).click();
   await expect(sidebar(page).getByText("Feedback saved: accept")).toBeVisible();

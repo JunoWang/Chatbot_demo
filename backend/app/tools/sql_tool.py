@@ -26,6 +26,7 @@ import psycopg
 from app.db.conn import app_conn, customer_session
 from app.llm import client as llm
 from app.observability import tracing
+from app.observability.redact import redact_obj
 from app.tools.sql_validator import MAX_ROWS, SQLValidationError, validate
 
 PROMPT_VERSION = "sql-v1"
@@ -323,7 +324,7 @@ def _security_log(
             conn.execute(
                 "INSERT INTO audits (actor, customer_id, trace_id, action, detail) "
                 "VALUES (%s, %s, %s, %s, %s)",
-                (actor, customer_id, trace_id, action, json.dumps(detail)),
+                (actor, customer_id, trace_id, action, json.dumps(redact_obj(detail))),
             )
     except Exception:  # auditing must never break the request path
         pass

@@ -26,14 +26,52 @@ def _redact(_, __, event: dict) -> dict:
     return redact_obj(event)
 
 
+# Server loggers that write through the standard library: routed into the same JSON
+# lines (with redaction) instead of uvicorn's plain-text format.
+STDLIB_LOGGERS = ("uvicorn", "uvicorn.error", "uvicorn.access", "fastapi", "httpx")
+
+
+def _stdlib_handler(stream) -> logging.Handler:
+    h = logging.StreamHandler(stream or sys.stdout)
+    h.setFormatter(
+        structlog.stdlib.ProcessorFormatter(
+            foreign_pre_chain=[
+                structlog.stdlib.add_logger_name,
+                structlog.processors.add_log_level,
+                structlog.processors.TimeStamper(fmt="iso", utc=True),
+                _add_trace,
+            ],
+            processors=[
+                structlog.stdlib.ProcessorFormatter.remove_processors_meta,
+                structlog.processors.format_exc_info,
+                _redact,
+                structlog.processors.JSONRenderer(),
+            ],
+        )
+    )
+    h._cs_agent = True  # type: ignore[attr-defined]
+    return h
+
+
 def configure(level: str = "INFO", stream=None) -> None:
     global _configured
+    handler = _stdlib_handler(stream)
+    for name in STDLIB_LOGGERS:
+        lg = logging.getLogger(name)
+        lg.handlers = [h for h in lg.handlers if not getattr(h, "_cs_agent", False)]
+        if name in ("uvicorn", "uvicorn.error", "uvicorn.access"):
+            lg.handlers = []  # replace uvicorn's plain-text handlers
+        lg.addHandler(handler)
+        lg.propagate = False
+        if lg.level == logging.NOTSET or name == "httpx":
+            lg.setLevel(logging.WARNING if name == "httpx" else logging.getLevelName(level))
     structlog.configure(
         processors=[
             structlog.contextvars.merge_contextvars,
             structlog.processors.add_log_level,
             structlog.processors.TimeStamper(fmt="iso", utc=True),
             _add_trace,
+            structlog.processors.format_exc_info,
             _redact,
             structlog.processors.JSONRenderer(),
         ],
