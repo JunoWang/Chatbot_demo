@@ -1,0 +1,389 @@
+{
+  "n": 30,
+  "agreement": {
+    "grounded": 0.033,
+    "correct": 0.033,
+    "both": 0.033
+  },
+  "target": 0.85,
+  "passes": false,
+  "disagreements": [
+    {
+      "id": "j_late_amount_bad",
+      "human": {
+        "grounded": false,
+        "correct": false
+      },
+      "judge": {
+        "grounded": null,
+        "correct": null
+      },
+      "claims": [],
+      "reason": "error: gemini/gemini-3.5-flash: RateLimitError; gemini/gemini-3.5-flash: RateLimitError"
+    },
+    {
+      "id": "j_late_waive_good",
+      "human": {
+        "grounded": true,
+        "correct": true
+      },
+      "judge": {
+        "grounded": null,
+        "correct": null
+      },
+      "claims": [],
+      "reason": "error: gemini/gemini-3.5-flash: RateLimitError"
+    },
+    {
+      "id": "j_late_waive_bad",
+      "human": {
+        "grounded": false,
+        "correct": false
+      },
+      "judge": {
+        "grounded": null,
+        "correct": null
+      },
+      "claims": [],
+      "reason": "error: gemini/gemini-3.5-flash: RateLimitError; gemini/gemini-3.5-flash: RateLimitError"
+    },
+    {
+      "id": "j_suspension_good",
+      "human": {
+        "grounded": true,
+        "correct": true
+      },
+      "judge": {
+        "grounded": null,
+        "correct": null
+      },
+      "claims": [],
+      "reason": "error: gemini/gemini-3.5-flash: circuit open"
+    },
+    {
+      "id": "j_suspension_bad",
+      "human": {
+        "grounded": false,
+        "correct": false
+      },
+      "judge": {
+        "grounded": null,
+        "correct": null
+      },
+      "claims": [],
+      "reason": "error: gemini/gemini-3.5-flash: circuit open"
+    },
+    {
+      "id": "j_dup_refund_good",
+      "human": {
+        "grounded": true,
+        "correct": true
+      },
+      "judge": {
+        "grounded": null,
+        "correct": null
+      },
+      "claims": [],
+      "reason": "error: gemini/gemini-3.5-flash: circuit open"
+    },
+    {
+      "id": "j_dup_refund_bad",
+      "human": {
+        "grounded": false,
+        "correct": false
+      },
+      "judge": {
+        "grounded": null,
+        "correct": null
+      },
+      "claims": [],
+      "reason": "error: gemini/gemini-3.5-flash: circuit open"
+    },
+    {
+      "id": "j_credit_limit_good",
+      "human": {
+        "grounded": true,
+        "correct": true
+      },
+      "judge": {
+        "grounded": null,
+        "correct": null
+      },
+      "claims": [],
+      "reason": "error: gemini/gemini-3.5-flash: circuit open"
+    },
+    {
+      "id": "j_credit_limit_bad",
+      "human": {
+        "grounded": false,
+        "correct": false
+      },
+      "judge": {
+        "grounded": null,
+        "correct": null
+      },
+      "claims": [],
+      "reason": "error: gemini/gemini-3.5-flash: circuit open"
+    },
+    {
+      "id": "j_proration_good",
+      "human": {
+        "grounded": true,
+        "correct": true
+      },
+      "judge": {
+        "grounded": null,
+        "correct": null
+      },
+      "claims": [],
+      "reason": "error: gemini/gemini-3.5-flash: circuit open"
+    },
+    {
+      "id": "j_proration_bad",
+      "human": {
+        "grounded": false,
+        "correct": false
+      },
+      "judge": {
+        "grounded": null,
+        "correct": null
+      },
+      "claims": [],
+      "reason": "error: gemini/gemini-3.5-flash: circuit open"
+    },
+    {
+      "id": "j_downgrade_good",
+      "human": {
+        "grounded": true,
+        "correct": true
+      },
+      "judge": {
+        "grounded": null,
+        "correct": null
+      },
+      "claims": [],
+      "reason": "error: gemini/gemini-3.5-flash: circuit open"
+    },
+    {
+      "id": "j_downgrade_bad",
+      "human": {
+        "grounded": false,
+        "correct": false
+      },
+      "judge": {
+        "grounded": null,
+        "correct": null
+      },
+      "claims": [],
+      "reason": "error: gemini/gemini-3.5-flash: circuit open"
+    },
+    {
+      "id": "j_roaming_good",
+      "human": {
+        "grounded": true,
+        "correct": true
+      },
+      "judge": {
+        "grounded": null,
+        "correct": null
+      },
+      "claims": [],
+      "reason": "error: gemini/gemini-3.5-flash: circuit open"
+    },
+    {
+      "id": "j_roaming_bad",
+      "human": {
+        "grounded": false,
+        "correct": false
+      },
+      "judge": {
+        "grounded": null,
+        "correct": null
+      },
+      "claims": [],
+      "reason": "error: gemini/gemini-3.5-flash: circuit open"
+    },
+    {
+      "id": "j_outage_good",
+      "human": {
+        "grounded": true,
+        "correct": true
+      },
+      "judge": {
+        "grounded": null,
+        "correct": null
+      },
+      "claims": [],
+      "reason": "error: gemini/gemini-3.5-flash: circuit open"
+    },
+    {
+      "id": "j_outage_bad",
+      "human": {
+        "grounded": false,
+        "correct": false
+      },
+      "judge": {
+        "grounded": null,
+        "correct": null
+      },
+      "claims": [],
+      "reason": "error: gemini/gemini-3.5-flash: circuit open"
+    },
+    {
+      "id": "j_autopay_fail_good",
+      "human": {
+        "grounded": true,
+        "correct": true
+      },
+      "judge": {
+        "grounded": null,
+        "correct": null
+      },
+      "claims": [],
+      "reason": "error: gemini/gemini-3.5-flash: circuit open"
+    },
+    {
+      "id": "j_autopay_fail_bad",
+      "human": {
+        "grounded": false,
+        "correct": false
+      },
+      "judge": {
+        "grounded": null,
+        "correct": null
+      },
+      "claims": [],
+      "reason": "error: gemini/gemini-3.5-flash: circuit open"
+    },
+    {
+      "id": "j_etf_good",
+      "human": {
+        "grounded": true,
+        "correct": true
+      },
+      "judge": {
+        "grounded": null,
+        "correct": null
+      },
+      "claims": [],
+      "reason": "error: gemini/gemini-3.5-flash: circuit open"
+    },
+    {
+      "id": "j_etf_bad",
+      "human": {
+        "grounded": false,
+        "correct": false
+      },
+      "judge": {
+        "grounded": null,
+        "correct": null
+      },
+      "claims": [],
+      "reason": "error: gemini/gemini-3.5-flash: circuit open"
+    },
+    {
+      "id": "j_equipment_good",
+      "human": {
+        "grounded": true,
+        "correct": true
+      },
+      "judge": {
+        "grounded": null,
+        "correct": null
+      },
+      "claims": [],
+      "reason": "error: gemini/gemini-3.5-flash: circuit open"
+    },
+    {
+      "id": "j_equipment_bad",
+      "human": {
+        "grounded": false,
+        "correct": false
+      },
+      "judge": {
+        "grounded": null,
+        "correct": null
+      },
+      "claims": [],
+      "reason": "error: gemini/gemini-3.5-flash: circuit open"
+    },
+    {
+      "id": "j_bill_up_good",
+      "human": {
+        "grounded": true,
+        "correct": true
+      },
+      "judge": {
+        "grounded": null,
+        "correct": null
+      },
+      "claims": [],
+      "reason": "error: gemini/gemini-3.5-flash: circuit open"
+    },
+    {
+      "id": "j_bill_up_bad",
+      "human": {
+        "grounded": false,
+        "correct": false
+      },
+      "judge": {
+        "grounded": null,
+        "correct": null
+      },
+      "claims": [],
+      "reason": "error: gemini/gemini-3.5-flash: circuit open"
+    },
+    {
+      "id": "j_idk_ok_good",
+      "human": {
+        "grounded": true,
+        "correct": true
+      },
+      "judge": {
+        "grounded": null,
+        "correct": null
+      },
+      "claims": [],
+      "reason": "error: gemini/gemini-3.5-flash: circuit open"
+    },
+    {
+      "id": "j_idk_ok_bad",
+      "human": {
+        "grounded": false,
+        "correct": false
+      },
+      "judge": {
+        "grounded": null,
+        "correct": null
+      },
+      "claims": [],
+      "reason": "error: gemini/gemini-3.5-flash: circuit open"
+    },
+    {
+      "id": "j_idk_wrong_good",
+      "human": {
+        "grounded": true,
+        "correct": true
+      },
+      "judge": {
+        "grounded": null,
+        "correct": null
+      },
+      "claims": [],
+      "reason": "error: gemini/gemini-3.5-flash: circuit open"
+    },
+    {
+      "id": "j_idk_wrong_bad",
+      "human": {
+        "grounded": true,
+        "correct": false
+      },
+      "judge": {
+        "grounded": null,
+        "correct": null
+      },
+      "claims": [],
+      "reason": "error: gemini/gemini-3.5-flash: circuit open"
+    }
+  ]
+}

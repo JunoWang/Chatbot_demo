@@ -227,3 +227,8 @@ def test_compose_runs_postgres16_with_pgvector():
 def test_ci_runs_lint_and_tests_on_every_push():
     ci = (REPO / ".github" / "workflows" / "ci.yml").read_text()
     assert "push" in ci and "ruff check" in ci and "pytest" in ci
+
+
+def test_api_health_for_the_frontend():
+    # The frontend polls /api/health: Cloud Run's front end answers /healthz itself (404).
+    assert TestClient(app).get("/api/health").json() == {"status": "ok"}

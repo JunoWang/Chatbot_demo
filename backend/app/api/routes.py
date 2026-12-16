@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import hmac
 import re
 from typing import Literal
 
@@ -14,7 +15,7 @@ from app.api.auth import REPS, Rep, issue_token
 from app.api.events import bus
 from app.api.search import search_history
 from app.api.service import ConversationEnded, service
-from app.config import REPO_ROOT
+from app.config import REPO_ROOT, get_settings
 from app.db import store
 
 router = APIRouter(prefix="/api")
@@ -35,7 +36,8 @@ class LoginIn(BaseModel):
 
 @router.post("/login")
 async def login(body: LoginIn) -> dict:
-    if body.rep_id not in REPS or body.password != "demo":
+    ok = hmac.compare_digest(body.password.encode(), get_settings().demo_password.encode())
+    if body.rep_id not in REPS or not ok:
         raise HTTPException(401, "invalid login")
     return {"token": issue_token(body.rep_id), "rep_id": body.rep_id, "name": REPS[body.rep_id]}
 

@@ -144,6 +144,14 @@ def _retryable(e: Exception) -> bool:
     )
 
 
+def _reasoning_kwargs(model: str, kwargs: dict[str, Any]) -> dict[str, Any]:
+    """reasoning_effort for Gemini models, unless the caller set one."""
+    effort = get_settings().llm_reasoning_effort
+    if not effort or "reasoning_effort" in kwargs or "gemini" not in model:
+        return {}
+    return {"reasoning_effort": effort}
+
+
 async def _acompletion(**kw: Any) -> Any:  # seam for tests
     return await litellm.acompletion(**kw)
 
@@ -191,6 +199,7 @@ async def complete(
                             temperature=temperature,
                             response_format=response_format,
                             timeout=min(timeout, remaining),
+                            **_reasoning_kwargs(model, kwargs),
                             **kwargs,
                         ),
                         timeout=min(timeout, remaining),

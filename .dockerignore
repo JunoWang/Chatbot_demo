@@ -7,3 +7,7 @@
 frontend/node_modules
 evals/reports
 docs
+.pgdata
+frontend/dist
+frontend/test-results
+*.pptx

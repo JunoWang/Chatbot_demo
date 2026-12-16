@@ -1,4 +1,4 @@
-.PHONY: fe-install fe-dev fe-build fe-test e2e install db migrate ingest eval eval-e2e eval-ci eval-baseline eval-models eval-judge eval-adk eval-report eval-retrieval eval-sql eval-routing adk-web up down api test test-unit lint fmt seed deploy
+.PHONY: fe-install fe-dev fe-build fe-test e2e install db migrate ingest eval eval-e2e eval-ci eval-baseline eval-models eval-judge eval-adk eval-report eval-retrieval eval-sql eval-routing adk-web up down api test test-unit lint fmt seed deploy teardown
 export PYTHONPATH := $(CURDIR)/backend
 
 COMPOSE = docker compose -f infra/docker-compose.yml
@@ -106,5 +106,8 @@ eval-report:
 ingest:
 	uv run python -m app.ingestion.run data/docs/
 
-deploy:
+deploy:  ## GCP_PROJECT=... ; Cloud Run + Cloud SQL + Vertex AI
 	infra/deploy.sh
+
+teardown:  ## GCP_PROJECT=... make teardown ACTION=stop|start|delete
+	infra/teardown.sh $(ACTION)

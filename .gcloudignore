@@ -1,0 +1,14 @@
+# What Cloud Build does not upload (infra/deploy.sh).
+.git
+.venv
+.env
+.pgdata
+**/__pycache__
+.pytest_cache
+.ruff_cache
+frontend/node_modules
+frontend/dist
+frontend/test-results
+frontend/.e2e-dist
+evals/reports
+*.pptx

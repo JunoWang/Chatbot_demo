@@ -32,23 +32,30 @@ class Settings(BaseSettings):
         return urlunsplit(u._replace(netloc=f"agent_ro:agent_ro@{host}"))
 
     model_planner: str = "gemini/gemini-3.5-flash-lite"
-    model_answer: str = "gemini/gemini-3.5-flash"
-    model_sql: str = "gemini/gemini-3.5-flash"
+    # Flash-Lite with minimal thinking answers in under a second; Flash took 30-50 s per
+    # call when measured on 2026-12-15, so it is the backup.
+    model_answer: str = "gemini/gemini-3.5-flash-lite"
+    model_sql: str = "gemini/gemini-3.5-flash-lite"
     model_judge: str = "gemini/gemini-3.5-flash"
     # Backups (component 8): used after one retry on timeout / 429 / 5xx, or when the
     # primary's circuit breaker is open. Empty = no backup for that role.
     model_planner_backup: str = "gemini/gemini-3.5-flash"
-    model_answer_backup: str = "gemini/gemini-3.5-flash-lite"
-    model_sql_backup: str = "gemini/gemini-3.5-flash-lite"
+    model_answer_backup: str = "gemini/gemini-3.5-flash"
+    model_sql_backup: str = "gemini/gemini-3.5-flash"
     model_judge_backup: str = ""
     model_embedding: str = "gemini/gemini-embedding-001"
     embedding_dim: int = 768
 
     llm_timeout_s: float = 30.0
+    # Gemini 3+ "thinks" by default, which costs seconds per call and blows the per-step
+    # timeouts. Sent as LiteLLM's reasoning_effort to Gemini models only; empty = model default.
+    llm_reasoning_effort: str = "minimal"
     llm_max_concurrency: int = 16  # per-instance cap on in-flight model calls
 
     # API
     auth_secret: str = "dev-only-auth-secret"
+    demo_password: str = "demo"  # shared rep password; set a real one when deployed
+    static_dir: str = ""  # built frontend to serve at /; empty = frontend/dist if built
     debounce_ms: int = 800
     turn_deadline_s: float = 20.0
     agent_engine: str = "pipeline"  # pipeline | adk

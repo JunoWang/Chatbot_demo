@@ -52,7 +52,7 @@ lifecycle, and [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) for th
 | Data | Postgres 16 + pgvector: `billing` DB and `app` DB, Alembic migrations |
 | Frontend | React 19, Vite, TypeScript, Tailwind 4 |
 | Observability | OpenTelemetry spans (Postgres, console or Cloud Trace), structlog JSON |
-| Deploy | Cloud Run + Cloud SQL + Vertex AI (scripts in `infra/`, not yet deployed) |
+| Deploy | Cloud Run + Cloud SQL + Vertex AI (`infra/deploy.sh`) |
 
 ## Run it locally
 
@@ -124,9 +124,25 @@ walkthrough with talking points is in [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md)
 
 ## Deploy
 
-`infra/deploy.sh` builds with Cloud Build and deploys to Cloud Run with Cloud SQL and Vertex
-AI models. It has not been run yet: it needs a GCP project, `gcloud auth login`, and a
-budget decision (planned cap about $50/month).
+`infra/deploy.sh` puts the whole demo on Google Cloud. It builds one image with Cloud
+Build (no local Docker needed) and deploys it as one Cloud Run service. That service
+serves both the API and the rep workstation, runs the ADK engine, and calls Gemini on
+Vertex AI using its service account (no API key). The script also creates a Cloud SQL
+Postgres 16 instance with pgvector, keeps secrets in Secret Manager, and sends traces to
+Cloud Trace. On the first run, a Cloud Run Job migrates and seeds the database.
+
+```bash
+gcloud auth login
+GCP_PROJECT=my-project make deploy                  # about 15 minutes the first time
+GCP_PROJECT=my-project MIN_INSTANCES=1 make deploy  # keep it warm during a live demo
+GCP_PROJECT=my-project infra/teardown.sh stop       # stop the database between demos
+```
+
+Cost: about $10-12 a month at rest for the smallest Cloud SQL instance. Cloud Run scales
+to zero, and the model calls cost a few cents per demo. Sign in with the generated
+password in the `csagent-demo-password` secret, not `demo`. The service is limited to one
+instance because live conversations are held in memory. Retrieval keeps the offline
+`local/hash` embedder, because the 0.25 confidence gate is calibrated for it.
 
 ## Repository layout
 

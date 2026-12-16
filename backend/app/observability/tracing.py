@@ -7,6 +7,7 @@ console when OTEL_CONSOLE=1, and to Cloud Trace when OTEL_EXPORTER=gcp.
 from __future__ import annotations
 
 import json
+import logging
 import os
 from collections.abc import Sequence
 from datetime import UTC, datetime
@@ -68,9 +69,15 @@ def setup() -> TracerProvider:
     if os.environ.get("OTEL_CONSOLE") == "1":
         _provider.add_span_processor(SimpleSpanProcessor(ConsoleSpanExporter()))
     if os.environ.get("OTEL_EXPORTER") == "gcp":
-        from opentelemetry.exporter.cloud_trace import CloudTraceSpanExporter
-
-        _provider.add_span_processor(BatchSpanProcessor(CloudTraceSpanExporter()))
+        # Optional (`gcp` extra): without it, spans still go to Postgres and the app starts.
+        try:
+            from opentelemetry.exporter.cloud_trace import CloudTraceSpanExporter
+        except ImportError:
+            logging.getLogger(__name__).warning(
+                "OTEL_EXPORTER=gcp but opentelemetry-exporter-gcp-trace is not installed"
+            )
+        else:
+            _provider.add_span_processor(BatchSpanProcessor(CloudTraceSpanExporter()))
     trace.set_tracer_provider(_provider)
     return _provider
 

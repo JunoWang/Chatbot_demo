@@ -70,7 +70,8 @@ export const api = {
     call<Summary>("POST", `/api/conversations/${conv}/summary`, { summary }),
   search: (q: string) => call<SearchHit[]>("GET", `/api/search?q=${encodeURIComponent(q)}`),
   health: async () => {
-    try { return (await fetch(API_BASE + "/healthz", { cache: "no-store" })).ok; } catch { return false; }
+    // Not /healthz: Cloud Run's front end reserves paths ending in "z" and answers 404.
+    try { return (await fetch(API_BASE + "/api/health", { cache: "no-store" })).ok; } catch { return false; }
   },
   faults: () => call<Record<string, boolean>>("GET", "/api/admin/faults"),
   setFaults: (f: Record<string, boolean>) => call<Record<string, boolean>>("POST", "/api/admin/faults", f),
